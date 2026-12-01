@@ -59,6 +59,7 @@ class CompiledTextRule:
     excludes: tuple[re.Pattern[str], ...]
     literals: tuple[str, ...]  # every one of these ASCII literals must appear (depth-0 runs)
     any_literals: tuple[str, ...]  # at least one of these must appear (alternations)
+    fold_case: bool = False  # `(?i)` patterns: literals are compared case-insensitively
 
     def matches(self, rel_path: str) -> bool:
         if any(g.match(rel_path) for g in self.excludes):
@@ -91,6 +92,7 @@ def compile_text_rules(
                 excludes=tuple(compile_glob(g) for g in rule.exclude_files),
                 literals=_required_literals(rule.pattern)[0],
                 any_literals=_required_literals(rule.pattern)[1],
+                fold_case="(?i)" in rule.pattern,
             )
         )
     return out
@@ -192,9 +194,10 @@ def scan_text_file(
         rule = compiled.rule
         if basis.version < rule.since:
             continue
-        if not all(lit in text for lit in compiled.literals):
+        haystack = text.lower() if compiled.fold_case else text
+        if not all(lit in haystack for lit in compiled.literals):
             continue
-        if compiled.any_literals and not any(lit in text for lit in compiled.any_literals):
+        if compiled.any_literals and not any(lit in haystack for lit in compiled.any_literals):
             continue
         for match in compiled.regex.finditer(text):
             start, end = match.span()
