@@ -1,0 +1,1022 @@
+# Open Knowledge Catalog: Python 3.8..=3.10
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/python_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+#
+# `since` is the minimum Python minor series a package must declare (or that an annotation
+# position must be able to evaluate) for the rule to apply; it equals the maximum `since` of the
+# passport's Python-axis `requires` keys (verified by `xtask check-catalog`).
+
+# ============================================================================
+# Executable rules unlocked by Python 3.8 (catalog floor)
+# ============================================================================
+
+[[entry]]
+id = "logging-warn"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.8"
+summary = "Use `logging.warning(...)` / `logging.WARNING` instead of the legacy `warn` / `WARN` aliases"
+message = "use `logging.warning()` / `logging.WARNING`; `warn` and `WARN` are legacy aliases kept only for backwards compatibility"
+requires = []
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never — the aliases are documented as deprecated and may be removed"
+ruff-lint = { name = "G010", relation = "same-fix" }
+before-example = """
+import logging
+logging.warn("deprecated API used")
+logging.getLogger(__name__).warn("x=%s", x)
+level = logging.WARN
+"""
+after-example = """
+import logging
+logging.warning("deprecated API used")
+logging.getLogger(__name__).warning("x=%s", x)
+level = logging.WARNING
+"""
+
+[[entry]]
+id = "math-prod"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.8"
+summary = "Use `math.prod(xs)` instead of `functools.reduce(operator.mul, xs, 1)`"
+message = "use `math.prod` (Python 3.8) instead of `reduce(operator.mul, xs, 1)`"
+requires = ["3.8::lib::math_prod_isqrt_dist"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the iterable holds numbers with an `__mul__` (not `__rmul__`-only objects) and that a *list* of results is not expected from an empty sequence"
+verified-by = "build"
+semver = "none"
+keep-when = "the reduced function is not `operator.mul` / `lambda a, b: a * b`, the start value is not `1`, or the sequence is consumed lazily elsewhere"
+ruff-lint = { name = "FURB140", relation = "same-fix" }
+before-example = """
+import functools, operator
+total = functools.reduce(operator.mul, factors, 1)
+"""
+after-example = """
+import math
+total = math.prod(factors)
+"""
+[entry.behavior]
+evaluation = "same (iterates once, left to right)"
+evaluation-count = "same"
+exceptions = "`math.prod` raises `TypeError` for non-numeric elements exactly like `reduce` with `operator.mul`"
+type-checking = "`math.prod` returns `int | float` per its overloads; `reduce` returned the reducer's generic type"
+runtime = "same on Python 3.8+"
+
+[[entry]]
+id = "pickle-protocol"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "3.8"
+summary = "Drop `protocol=4` (or lower) from `pickle.dump(s)` — protocol 5 is the default since Python 3.8"
+message = "omit `protocol=N` with N <= 4; the default protocol is 5 since Python 3.8"
+requires = ["3.8::lib::pickle_protocol_5"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify every consumer of the pickles runs Python >= 3.8 (protocol 5 cannot be read by older interpreters)"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "pickles are shared with systems on Python < 3.8 or an explicit lower protocol is required for compatibility"
+before-example = """
+pickle.dump(payload, fh, protocol=4)
+"""
+after-example = """
+pickle.dump(payload, fh)
+"""
+
+[[entry]]
+id = "asyncio-run"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "3.8"
+summary = "Use `asyncio.run(coro)` instead of manually creating a loop and calling `run_until_complete`"
+message = "use `asyncio.run(...)` (creates, runs, and closes the loop) instead of `new_event_loop()` / `get_event_loop()` + `run_until_complete`"
+requires = []
+see-also = ["3.14::removed::asyncio_get_event_loop_runtimeerror"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the loop variable is not used elsewhere (`set_event_loop`, `close`, custom factories); `asyncio.run` manages the loop lifecycle itself"
+verified-by = "reading"
+semver = "none"
+keep-when = "the loop must outlive the call (servers, nested loops, `run_forever`), a custom loop factory is required, or `asyncio.run` cannot be used because the loop is reused"
+before-example = """
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+try:
+    loop.run_until_complete(main())
+finally:
+    loop.close()
+"""
+after-example = """
+asyncio.run(main())
+"""
+
+[[entry]]
+id = "asyncio-get-event-loop"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "3.8"
+summary = "Do not call `asyncio.get_event_loop()` outside a running loop; use `asyncio.run()` or `asyncio.get_running_loop()`"
+message = "`asyncio.get_event_loop()` without a running loop is deprecated (3.12) and raises `RuntimeError` in 3.14; use `asyncio.run(...)` or `asyncio.get_running_loop()`"
+requires = []
+see-also = ["3.14::removed::asyncio_get_event_loop_runtimeerror", "3.11::lib::asyncio_runner"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "decide between `asyncio.run(coro)` at the top level and `asyncio.get_running_loop()` inside a coroutine"
+verified-by = "reading"
+semver = "none"
+keep-when = "the code must keep creating an implicit loop on older interpreters and is pinned below 3.12"
+before-example = """
+async def main():
+    ...
+loop = asyncio.get_event_loop()
+loop.run_until_complete(main())
+"""
+after-example = """
+async def main():
+    ...
+asyncio.run(main())
+"""
+
+[[entry]]
+id = "typing-text"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.8"
+summary = "Use `str` instead of the deprecated `typing.Text` alias"
+message = "`typing.Text` is a deprecated alias of `str` (deprecated since 3.12); use `str`"
+requires = []
+see-also = ["3.12::removed::typing_text_deprecated_312"]
+annotation = true
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting type checkers that predate PEP 585 (rare)"
+ruff-lint = { name = "UP035", relation = "same-fix" }
+before-example = """
+from typing import Text
+def render(body: Text) -> Text: ...
+"""
+after-example = """
+def render(body: str) -> str: ...
+"""
+
+[[entry]]
+id = "typing-extensions-mirror"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "3.8"
+summary = "Import mirrored names from `typing` instead of `typing_extensions` once the Python floor provides them"
+message = "import mirrored names (`Self`, `override`, `TypeIs`, ...) from `typing` instead of `typing_extensions` once the Python floor provides them"
+requires = ["3.8::lib::typing_literal_final_protocol"]
+see-also = ["3.9::lang::pep593_annotated", "3.11::lib::typing_self", "3.12::lib::typing_override", "3.13::lib::typing_typeis", "3.13::lib::warnings_deprecated"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the package still supports a Python version below the mirror version of any imported name (`Self` 3.11, `override` 3.12, `TypeIs` 3.13, ...), the statement mixes names from several mirrors (rewrite by hand), or the code relies on `typing_extensions` backports with newer semantics"
+before-example = """
+from typing_extensions import Self, override
+
+class Node:
+    def parent(self) -> Self: ...
+    @override
+    def __repr__(self) -> str: ...
+"""
+after-example = """
+from typing import Self, override
+
+class Node:
+    def parent(self) -> Self: ...
+    @override
+    def __repr__(self) -> str: ...
+"""
+
+[[entry]]
+id = "f-string-self-documenting"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.8"
+summary = "Use the f-string `=` specifier (`f\"{x=}\"`) instead of `f\"x={x!r}\"`"
+message = "use `f\"{x=}\"` (PEP 498 `=` specifier, Python 3.8) instead of hand-writing `f\"x={x!r}\"`"
+requires = ["3.8::lang::f_string_debug_specifier"]
+confidence = "exact"
+status = "stable"
+default = "off"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the exact text `x=` (with surrounding whitespace/formatting) is part of an established log format"
+before-example = """
+debug(f"user={user!r} count={count}")
+"""
+after-example = """
+debug(f"{user=} {count=}")
+"""
+
+# ============================================================================
+# Executable rules unlocked by Python 3.9
+# ============================================================================
+
+[[entry]]
+id = "functools-cache"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "3.9"
+summary = "Use `@functools.cache` instead of `@functools.lru_cache(maxsize=None)`"
+message = "use `functools.cache` (Python 3.9) instead of `lru_cache(maxsize=None)`"
+requires = ["3.9::lib::functools_cache"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.9 or code relies on `lru_cache`-specific documentation links"
+ruff-lint = { name = "UP033", relation = "same-fix" }
+before-example = """
+import functools
+
+@functools.lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+"""
+after-example = """
+import functools
+
+@functools.cache
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+"""
+
+[[entry]]
+id = "typing-generic-builtin"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.9"
+summary = "Use PEP 585 generics: `list[int]`, `dict[str, int]`, `collections.abc.Mapping` instead of `typing.List`, `typing.Dict`, `typing.Mapping`"
+message = "use the builtin generic (`list`, `dict`, `set`, `frozenset`, `tuple`, `type`, `collections.deque`, ...) or `collections.abc` protocol instead of the deprecated `typing` alias (PEP 585, Python 3.9)"
+requires = ["3.9::lang::pep585_builtin_generics"]
+annotation = true
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.9 *and* the annotations are evaluated at runtime, or the code passes the alias to a runtime library that special-cases `typing.List`"
+ruff-lint = [
+    { name = "UP006", relation = "same-fix" },
+    { name = "UP035", relation = "same-fix" },
+    { name = "UP037", relation = "same-fix" },
+]
+before-example = """
+from typing import Dict, List, Mapping
+
+def top(items: List[int], weights: Mapping[str, float]) -> Dict[str, int]: ...
+"""
+after-example = """
+from collections.abc import Mapping
+
+def top(items: list[int], weights: Mapping[str, float]) -> dict[str, int]: ...
+"""
+
+[[entry]]
+id = "dict-merge"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.9"
+summary = "Use `a | b` instead of `{**a, **b}` to merge dictionaries (PEP 584)"
+message = "use `a | b` (PEP 584, Python 3.9) instead of `{**a, **b}`"
+requires = ["3.9::lang::pep584_dict_union"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify every operand is a `dict` (`|` is not defined for arbitrary `Mapping`s) and that later keys intentionally override earlier ones"
+verified-by = "build"
+semver = "none"
+keep-when = "an operand is a non-dict `Mapping` (e.g. `ChainMap`, `werkzeug.MultiDict`), the code must run on Python < 3.9, or the dict-display syntax is required for non-string keys in a `dict` subclass with custom `__or__`"
+before-example = """
+merged = {**defaults, **overrides, "retries": 3}
+"""
+after-example = """
+merged = defaults | overrides | {"retries": 3}
+"""
+[entry.behavior]
+evaluation = "same (left to right, later keys win)"
+evaluation-count = "same"
+exceptions = "`{**a, **b}` raises `TypeError` for unhashable keys and non-mapping operands; `a | b` raises `TypeError` only when an operand lacks `__or__` with `dict`"
+type-checking = "`|` requires both operands to be typed as `dict` (or `Mapping` with `__or__`); `{**a, **b}` accepted any `Mapping`"
+runtime = "same on Python 3.9+"
+
+[[entry]]
+id = "str-removeprefix"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.9"
+summary = "Use `s.removeprefix(p)` / `s.removesuffix(p)` instead of `s[len(p):] if s.startswith(p) else s`"
+message = "use `str.removeprefix` / `str.removesuffix` (PEP 616, Python 3.9) instead of the conditional slice"
+requires = ["3.9::lib::pep616_remove_prefix"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the receiver is a `str` (not `bytes`/custom sequence) — the conditional slice is replaced only when the prefix/suffix and receiver match exactly"
+verified-by = "build"
+semver = "none"
+keep-when = "the slice strips a different length than the tested prefix, the receiver is not a `str`, or supporting Python < 3.9"
+ruff-lint = { name = "UP103", relation = "same-fix" }
+before-example = """
+name = path[len("/api/"):] if path.startswith("/api/") else path
+"""
+after-example = """
+name = path.removeprefix("/api/")
+"""
+
+[[entry]]
+id = "math-gcd-lcm-variadic"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.9"
+summary = "Use variadic `math.gcd(a, b, c)` / `math.lcm(a, b, c)` instead of nested calls"
+message = "`math.gcd` / `math.lcm` accept any number of arguments since Python 3.9; flatten the nested calls"
+requires = ["3.9::lib::math_lcm_variadic_gcd"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.9"
+before-example = """
+g = math.gcd(math.gcd(width, height), depth)
+"""
+after-example = """
+g = math.gcd(width, height, depth)
+"""
+
+[[entry]]
+id = "asyncio-to-thread"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.9"
+summary = "Use `await asyncio.to_thread(f, *args)` instead of `await loop.run_in_executor(None, f, *args)`"
+message = "use `asyncio.to_thread` (Python 3.9) instead of `run_in_executor(None, ...)`"
+requires = ["3.9::lib::asyncio_to_thread"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify no custom executor is intended (`to_thread` always uses the default `ThreadPoolExecutor`) and that context variables should propagate (they do with `to_thread`)"
+verified-by = "build"
+semver = "none"
+keep-when = "a dedicated executor must be used (`loop.run_in_executor(pool, ...)`), the function is a coroutine (`create_task` instead), or supporting Python < 3.9"
+before-example = """
+data = await loop.run_in_executor(None, read_blocking, path)
+"""
+after-example = """
+data = await asyncio.to_thread(read_blocking, path)
+"""
+[entry.behavior]
+evaluation = "same (function runs once in a worker thread)"
+evaluation-count = "same"
+exceptions = "same (exceptions propagate to the awaiting coroutine)"
+type-checking = "`run_in_executor` returns a `Future` typed as `Any`; `to_thread` is typed as `Awaitable[T]`"
+runtime = "`to_thread` propagates `contextvars` context and thread names to the worker (`run_in_executor(None, ...)` does not)"
+
+[[entry]]
+id = "pathlib-is-relative-to"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "3.9"
+summary = "Use `PurePath.is_relative_to(root)` instead of `try: p.relative_to(root) except ValueError` when the result is unused"
+message = "`PurePath.is_relative_to` (Python 3.9) returns a bool instead of raising `ValueError`"
+requires = ["3.9::lib::pathlib_is_relative_to"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "keep the `try` when the relative path itself is needed; this rule is diagnostic only because the result usage cannot be proven"
+verified-by = "reading"
+semver = "none"
+keep-when = "the return value of `relative_to()` is used, or supporting Python < 3.9"
+before-example = """
+try:
+    p.relative_to(root)
+    inside = True
+except ValueError:
+    inside = False
+"""
+after-example = """
+inside = p.is_relative_to(root)
+"""
+
+# ============================================================================
+# Executable rules unlocked by Python 3.10
+# ============================================================================
+
+[[entry]]
+id = "typing-optional"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.10"
+summary = "Use `X | None` instead of `typing.Optional[X]` (PEP 604)"
+message = "use `X | None` (PEP 604, Python 3.10) instead of `Optional[X]`"
+requires = ["3.10::lang::pep604_union_types"]
+annotation = true
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "annotations are introspected at runtime on Python < 3.10 (`typing.get_type_hints` with pydantic v1, dataclasses), or supporting Python < 3.10 without `from __future__ import annotations`"
+ruff-lint = { name = "UP045", relation = "same-fix" }
+before-example = """
+from typing import Optional
+def find(name: str) -> Optional[User]: ...
+"""
+after-example = """
+def find(name: str) -> User | None: ...
+"""
+
+[[entry]]
+id = "typing-union"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.10"
+summary = "Use `X | Y` instead of `typing.Union[X, Y]` (PEP 604)"
+message = "use `X | Y` (PEP 604, Python 3.10) instead of `Union[X, Y]`"
+requires = ["3.10::lang::pep604_union_types"]
+annotation = true
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "annotations are introspected at runtime on Python < 3.10, or `Union` is used as a value (e.g. `get_origin` checks) rather than an annotation"
+ruff-lint = { name = "UP007", relation = "same-fix" }
+before-example = """
+from typing import Union
+def parse(raw: Union[str, bytes, None]) -> Union[int, float]: ...
+"""
+after-example = """
+def parse(raw: str | bytes | None) -> int | float: ...
+"""
+
+[[entry]]
+id = "int-bit-count"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.10"
+summary = "Use `x.bit_count()` instead of `bin(x).count(\"1\")`"
+message = "use `int.bit_count()` (Python 3.10) instead of `bin(x).count(\"1\")`"
+requires = ["3.10::lib::int_bit_count"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the receiver may be a non-int (e.g. `numpy` integer with a different `bin()` behaviour) or supporting Python < 3.10"
+ruff-lint = { name = "FURB166", relation = "same-fix" }
+before-example = """
+popcount = bin(mask).count("1")
+"""
+after-example = """
+popcount = mask.bit_count()
+"""
+
+[[entry]]
+id = "itertools-pairwise"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "3.10"
+summary = "Use `itertools.pairwise(xs)` instead of `zip(xs, xs[1:])`"
+message = "use `itertools.pairwise` (Python 3.10) instead of `zip(xs, xs[1:])`"
+requires = ["3.10::lib::itertools_pairwise"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the iterable is a sequence that is cheap to slice (not a generator) and is not mutated between the two accesses"
+verified-by = "build"
+semver = "none"
+keep-when = "the input is a one-shot iterator (`xs[1:]` already fails there), a `numpy` array where the slice copy is intentional, or supporting Python < 3.10"
+before-example = """
+for prev, cur in zip(points, points[1:]):
+    total += dist(prev, cur)
+"""
+after-example = """
+from itertools import pairwise
+for prev, cur in pairwise(points):
+    total += dist(prev, cur)
+"""
+[entry.behavior]
+evaluation = "`xs` is evaluated once instead of twice"
+evaluation-count = "same number of pairs"
+exceptions = "same"
+type-checking = "returns `Iterator[tuple[T, T]]` instead of `Iterator[tuple[T, T]]` from `zip`"
+runtime = "same on Python 3.10+"
+
+# ============================================================================
+# C4 Guideline-Only Passports for Python 3.8..=3.10 (type-wall)
+# ============================================================================
+
+[[entry]]
+id = "typing-literal"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.8"
+summary = "Use `typing.Literal[...]` instead of `str` + runtime validation for closed sets of values (PEP 586)"
+message = "type literal values (`Literal[\"r\", \"w\"]`) so type checkers reject typos and exhaustiveness can be checked with `assert_never`"
+requires = ["3.8::lib::typing_literal_final_protocol"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify no runtime validation still needs the raw string (combine with `typing.get_args`)"
+verified-by = "reading"
+semver = "none"
+keep-when = "the set of values is open-ended, comes from configuration, or must stay a plain `str` for serialization"
+before-example = """
+def open_file(path: str, mode: str) -> IO: ...
+"""
+after-example = """
+from typing import Literal
+def open_file(path: str, mode: Literal["r", "w", "a"]) -> IO: ...
+"""
+ruff-candidate-note = "Detect `str` parameters compared against a fixed set of string literals inside the function body."
+
+[[entry]]
+id = "typing-final"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.8"
+summary = "Mark constants and methods that must not be overridden with `typing.Final` (PEP 591)"
+message = "`Final` documents immutability for type checkers without runtime cost (PEP 591)"
+requires = ["3.8::lib::typing_literal_final_protocol"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the attribute is intentionally reassignable or part of a mutable data model"
+before-example = """
+MAX_RETRIES = 3
+"""
+after-example = """
+from typing import Final
+MAX_RETRIES: Final = 3
+"""
+
+[[entry]]
+id = "typing-protocol"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.8"
+summary = "Use `typing.Protocol` for structural (duck-typed) interfaces instead of `abc.ABC` with `issubclass` gymnastics (PEP 544)"
+message = "define `Protocol` classes for structural typing: implementations need not inherit, and type checkers verify compatibility"
+requires = ["3.8::lib::typing_literal_final_protocol"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`runtime_checkable` only supports `isinstance` on method presence, not signatures"
+verified-by = "reading"
+semver = "none"
+keep-when = "the base class must provide default implementations (keep `ABC`), or `isinstance` checks on non-method members are required"
+before-example = """
+class Storage(abc.ABC):
+    @abc.abstractmethod
+    def put(self, key: str, data: bytes) -> None: ...
+"""
+after-example = """
+from typing import Protocol
+class Storage(Protocol):
+    def put(self, key: str, data: bytes) -> None: ...
+"""
+
+[[entry]]
+id = "typing-typeddict"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.8"
+summary = "Use `typing.TypedDict` instead of `dict[str, Any]` for fixed-shape dictionaries (PEP 589)"
+message = "`TypedDict` gives dict literals per-key types without runtime overhead"
+requires = ["3.8::lib::typing_literal_final_protocol"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify key sets are closed; use `NotRequired` (3.11) for optional keys"
+verified-by = "reading"
+semver = "none"
+keep-when = "keys are dynamic or the dict is used with APIs typed as `Mapping[str, Any]`"
+before-example = """
+def to_record(user: User) -> dict[str, Any]:
+    return {"id": user.id, "name": user.name}
+"""
+after-example = """
+from typing import TypedDict
+class UserRecord(TypedDict):
+    id: int
+    name: str
+def to_record(user: User) -> UserRecord:
+    return {"id": user.id, "name": user.name}
+"""
+
+[[entry]]
+id = "cached-property"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.8"
+summary = "Use `functools.cached_property` instead of a manual `__cache`/`_value` attribute check"
+message = "`functools.cached_property` (Python 3.8) computes once per instance, locks per instance, and keeps the value in `__dict__`"
+requires = ["3.8::lib::functools_cached_property"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "the class must have a `__dict__` (no `__slots__` without `__dict__`) and must not define a setter of the same name"
+verified-by = "build"
+semver = "none"
+keep-when = "the class uses `__slots__` without `__dict__`, needs cache invalidation, or the property must support setting"
+before-example = """
+class Config:
+    @property
+    def schema(self):
+        if self._schema is None:
+            self._schema = build_schema(self)
+        return self._schema
+"""
+after-example = """
+from functools import cached_property
+class Config:
+    @cached_property
+    def schema(self):
+        return build_schema(self)
+"""
+
+[[entry]]
+id = "shutil-copytree"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.8"
+summary = "Pass `dirs_exist_ok=True` to `shutil.copytree` instead of pre-deleting or merging manually"
+message = "`shutil.copytree(src, dst, dirs_exist_ok=True)` (Python 3.8) merges into an existing destination"
+requires = ["3.8::lib::shutil_copytree_dirs_exist_ok"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the destination must be a clean copy (keep the `FileExistsError`)"
+before-example = """
+if dst.exists():
+    shutil.rmtree(dst)
+shutil.copytree(src, dst)
+"""
+after-example = """
+shutil.copytree(src, dst, dirs_exist_ok=True)
+"""
+
+[[entry]]
+id = "importlib-metadata"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.8"
+summary = "Use `importlib.metadata` instead of `pkg_resources` for versions and entry points (PEP 566)"
+message = "`pkg_resources` is slow, deprecated, and triggers `DeprecationWarning`; `importlib.metadata.version(...)` / `.entry_points()` are the standard replacement"
+requires = ["3.8::lib::importlib_metadata"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`entry_points(group=...)` selection syntax needs Python 3.10+ or `importlib_metadata` backport"
+verified-by = "build"
+semver = "none"
+keep-when = "the dependency on `setuptools` also provides `pkg_resources` resource APIs (`importlib.resources` replaces those)"
+before-example = """
+import pkg_resources
+version = pkg_resources.get_distribution("requests").version
+plugins = pkg_resources.iter_entry_points("console_scripts")
+"""
+after-example = """
+from importlib import metadata
+version = metadata.version("requests")
+plugins = metadata.entry_points(group="console_scripts")
+"""
+
+[[entry]]
+id = "typing-annotated"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.9"
+summary = "Use `typing.Annotated[T, ...]` to attach metadata (constraints, docs) to types instead of special-casing (PEP 593)"
+message = "`Annotated` carries arbitrary metadata alongside the type; libraries such as FastAPI, Pydantic, and Typer read it"
+requires = ["3.9::lang::pep593_annotated"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the consuming library understands `Annotated` metadata (FastAPI >= 0.95, Pydantic >= 1.10 / 2.x)"
+verified-by = "reading"
+semver = "none"
+keep-when = "a runtime consumer cannot see `Annotated` metadata under `from __future__ import annotations` without evaluating hints"
+before-example = """
+def search(q: str = Query(default="*", max_length=50)): ...
+"""
+after-example = """
+from typing import Annotated
+def search(q: Annotated[str, Query(max_length=50)] = "*"): ...
+"""
+
+[[entry]]
+id = "zoneinfo"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.9"
+summary = "Use `zoneinfo.ZoneInfo(\"Europe/Paris\")` instead of `pytz.timezone(...)` (PEP 615)"
+message = "`zoneinfo` (Python 3.9) is the standard IANA time zone provider; on Windows install the `tzdata` package"
+requires = ["3.9::lib::pep615_zoneinfo"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "pytz requires `localize()`/`normalize()` while `ZoneInfo` uses `datetime.astimezone()` and `fold`; `pytz.utc` maps to `datetime.UTC` (3.11)"
+verified-by = "reading"
+semver = "none"
+keep-when = "the project must run on Python < 3.9, targets Windows without the `tzdata` dependency, or relies on pytz-only behaviour (pre-UTC offsets before `fold`)"
+before-example = """
+import pytz
+tz = pytz.timezone("Europe/Paris")
+localized = tz.localize(datetime(2024, 6, 1, 12, 0))
+"""
+after-example = """
+from zoneinfo import ZoneInfo
+tz = ZoneInfo("Europe/Paris")
+aware = datetime(2024, 6, 1, 12, 0, tzinfo=tz)
+"""
+[entry.behavior]
+evaluation = "same IANA database on Linux/macOS (system tzdata); Windows uses the `tzdata` PyPI package"
+evaluation-count = "same"
+exceptions = "`ZoneInfo(key)` raises `ZoneInfoNotFoundError` (a `KeyError`) where pytz raises `UnknownTimeZoneError`"
+type-checking = "unrelated to static typing"
+runtime = "pytz `localize()` disallows ambiguous times unless `is_dst` is given; `ZoneInfo` relies on `fold` and never normalizes"
+
+[[entry]]
+id = "pattern-matching"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.10"
+summary = "Use structural pattern matching (`match`/`case`) instead of long `isinstance` ladders or dict-dispatch over literal values (PEP 634)"
+message = "`match` statements (Python 3.10) destructure sequences, mappings, and classes with guards; combine with `Literal` and `assert_never` for exhaustiveness"
+requires = ["3.10::lang::pep634_pattern_matching"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "capture patterns bind names that shadow outer variables; `match` compares with `==` for literals and `is` for enums; there is no implicit fallthrough"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.9 for tools that cannot parse the syntax, or the dispatch is a trivial two-branch `if`"
+before-example = """
+def area(shape):
+    if isinstance(shape, Circle):
+        return math.pi * shape.radius ** 2
+    elif isinstance(shape, Rect):
+        return shape.w * shape.h
+    else:
+        raise TypeError(shape)
+"""
+after-example = """
+def area(shape):
+    match shape:
+        case Circle(radius=r):
+            return math.pi * r ** 2
+        case Rect(w=w, h=h):
+            return w * h
+        case _:
+            raise TypeError(shape)
+"""
+
+[[entry]]
+id = "zip-strict"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.10"
+summary = "Pass `strict=True` to `zip` when iterables must have equal lengths (PEP 618)"
+message = "`zip(a, b, strict=True)` raises `ValueError` instead of silently truncating to the shortest iterable"
+requires = ["3.10::lib::zip_strict"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "truncation to the shortest iterable is the intended behaviour"
+before-example = """
+for name, value in zip(keys, values):
+    table[name] = value
+"""
+after-example = """
+for name, value in zip(keys, values, strict=True):
+    table[name] = value
+"""
+
+[[entry]]
+id = "dataclass-kw-only-slots"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.10"
+summary = "Use `@dataclass(kw_only=True, slots=True)` instead of manual `__slots__` and keyword-only `__init__` boilerplate"
+message = "`kw_only=True` and `slots=True` (Python 3.10) replace hand-written `__slots__` definitions and `*` separators in `__init__`"
+requires = ["3.10::lib::dataclass_kw_only_slots"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`slots=True` regenerates the class; class variables referenced before decoration and multiple inheritance with `__slots__` need review"
+verified-by = "build"
+semver = "breaking"
+keep-when = "fields must stay positional for API compatibility, the dataclass inherits from a non-slot base, or supporting Python < 3.10"
+before-example = """
+@dataclass
+class Point:
+    __slots__ = ("x", "y")
+    x: float
+    y: float
+    def __init__(self, *, x: float, y: float):
+        self.x = x
+        self.y = y
+"""
+after-example = """
+@dataclass(kw_only=True, slots=True)
+class Point:
+    x: float
+    y: float
+"""
+
+[[entry]]
+id = "contextlib-aclosing"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.10"
+summary = "Use `async with contextlib.aclosing(obj)` for async cleanup of objects that only expose `aclose()`"
+message = "`contextlib.aclosing` (Python 3.10) guarantees `await obj.aclose()` on exit, mirroring `contextlib.closing`"
+requires = ["3.10::lib::contextlib_aclosing"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.10 without `contextlib2`/own helper"
+before-example = """
+conn = await connect()
+try:
+    await conn.send(payload)
+finally:
+    await conn.aclose()
+"""
+after-example = """
+from contextlib import aclosing
+async with await aclosing(connect()) as conn:
+    await conn.send(payload)
+"""
+
+[[entry]]
+id = "bisect-key"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.10"
+summary = "Pass `key=` to `bisect` functions instead of building parallel key arrays"
+message = "`bisect_left(a, x, key=f)` (Python 3.10) bisects over `f(item)` without a separate list of keys"
+requires = ["3.10::lib::bisect_key"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.10 or the key is expensive and a precomputed key array is reused many times"
+before-example = """
+keys = [item.priority for item in items]
+i = bisect.bisect_left(keys, target)
+"""
+after-example = """
+i = bisect.bisect_left(items, target, key=lambda item: item.priority)
+"""
+
+[[entry]]
+id = "statistics-correlation"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.10"
+summary = "Use `statistics.correlation` / `covariance` / `linear_regression` instead of hand-rolled formulas"
+message = "`statistics` gained `correlation`, `covariance`, and `linear_regression` in Python 3.10"
+requires = ["3.10::lib::statistics_correlation"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.10 or needing weighted / masked variants"
+before-example = """
+mx, my = mean(xs), mean(ys)
+cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (len(xs) - 1)
+r = cov / (stdev(xs) * stdev(ys))
+"""
+after-example = """
+from statistics import correlation
+r = correlation(xs, ys)
+"""
+
+[[entry]]
+id = "typing-paramspec"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.10"
+summary = "Use `typing.ParamSpec` and `Concatenate` to preserve the parameter types of decorated callables (PEP 612)"
+message = "`ParamSpec` lets decorators, middleware, and task runners keep the wrapped function's signature typed"
+requires = ["3.10::lang::pep612_paramspec"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`Concatenate` requires the consuming callable to accept `**kwargs` typed with the same `ParamSpec`"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.10 without `typing_extensions`, or the callable genuinely ignores its arguments"
+before-example = """
+def logged(fn: Callable[..., T]) -> Callable[..., T]:
+    @functools.wraps(fn)
+    def inner(*args, **kwargs):
+        print(fn.__name__)
+        return fn(*args, **kwargs)
+    return inner
+"""
+after-example = """
+from typing import ParamSpec, TypeVar
+P = ParamSpec("P")
+T = TypeVar("T")
+def logged(fn: Callable[P, T]) -> Callable[P, T]:
+    @functools.wraps(fn)
+    def inner(*args: P.args, **kwargs: P.kwargs):
+        print(fn.__name__)
+        return fn(*args, **kwargs)
+    return inner
+"""
+
+[[entry]]
+id = "typing-type-alias"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.10"
+summary = "Mark type aliases explicitly with `typing.TypeAlias` (PEP 613); on Python 3.12+ prefer the `type` statement"
+message = "`X: TypeAlias = ...` disambiguates type aliases from ordinary assignments for type checkers; PEP 695 `type X = ...` supersedes it on 3.12"
+requires = ["3.10::lang::pep613_type_alias"]
+confidence = "check"
+status = "stable"
+default = "on"
+verified-by = "reading"
+semver = "none"
+keep-when = "the alias is intentionally a runtime value, or supporting Python < 3.10 without `typing_extensions.TypeAlias`"
+before-example = """
+Vector = list[float]
+"""
+after-example = """
+from typing import TypeAlias
+Vector: TypeAlias = list[float]
+"""

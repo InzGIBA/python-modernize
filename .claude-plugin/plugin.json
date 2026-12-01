@@ -1,0 +1,23 @@
+{
+  "name": "python-modernize",
+  "version": "0.1.0",
+  "description": "Consult the version-accurate Python 3.8–3.15 modernization catalog (124 curated entries across C1, C3, and C4 guidelines plus pyproject.toml and text rules) via progressive disclosure and verify changed lines in milliseconds with python-modernize --diff.",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "homepage": "https://github.com/inzgiba/python-modernize",
+  "repository": "https://github.com/inzgiba/python-modernize",
+  "keywords": [
+    "python",
+    "modernize",
+    "pyupgrade",
+    "ruff",
+    "typing",
+    "linter",
+    "static-analysis",
+    "codemod",
+    "skill"
+  ]
+}

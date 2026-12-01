@@ -1,0 +1,79 @@
+# Text modernization rules (CI workflows, Dockerfiles, scripts, Makefiles, docs, and Python string literals).
+# Applicability is always capped at `MaybeIncorrect` because a regex cannot understand its context.
+
+[[rule]]
+id = "ci-eol-python"
+requires = ["3.8::lib::importlib_metadata"]
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Drop end-of-life Python versions (3.6–3.8) from CI matrices, Dockerfiles, and tox environments"
+explanation = "Python 3.8 reached end of life in October 2024 (3.7 in June 2023, 3.6 in December 2021). Testing against EOL interpreters wastes CI minutes and hides the fact that the project still advertises unsupported versions."
+keep-when = "the project still supports an EOL interpreter (then also expect `pyproject-classifiers-eol` findings)"
+check-message = "verify the EOL interpreter is not part of the declared support matrix before removing it"
+verified-by = "reading"
+files = [
+    ".github/workflows/*.yml",
+    ".github/workflows/*.yaml",
+    ".gitlab-ci.yml",
+    "tox.ini",
+    "noxfile.py",
+    "Dockerfile*",
+    "*/Dockerfile*",
+    ".readthedocs.yml",
+    ".readthedocs.yaml",
+    "Makefile",
+    "justfile",
+    "Justfile",
+    "*.sh",
+    "*.md",
+    "*.py",
+]
+pattern = "(?<![\\d.])(?:python-version|python_version|PYTHON_VERSION|pythonVersion|python)\\s*[:=]?\\s*[\"']?(?:3\\.(?:6|7|8))(?![\\d.])"
+
+[[rule]]
+id = "ci-setup-python-latest"
+requires = []
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Pin `actions/setup-python` to a concrete `python-version` instead of the moving `latest` / `3.x` targets"
+explanation = "`python-version: latest` and bare `3.x` resolve to whatever the runner provides, so a CI matrix stops testing the declared floor and flakes when new releases land; pin exact minors that bracket `requires-python`."
+keep-when = "a canary job intentionally tracks the newest interpreter"
+check-message = "verify the job should not be a rolling canary; pin versions that cover the `requires-python` floor and the newest supported release"
+verified-by = "reading"
+files = [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+pattern = "python-version:\\s*[\"']?(?:latest|3(?:\\.x)?[\"']?\\s*$)"
+
+[[rule]]
+id = "pip-install-editable-flag"
+requires = []
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Prefer `pip install -e .` over `python setup.py develop` / `python setup.py install` in scripts and docs"
+explanation = "`setup.py develop`/`install` invoke setuptools directly, bypassing PEP 517 build isolation and deprecated in setuptools 80; `pip install -e .` works for every PEP 517 backend."
+keep-when = "the script must bootstrap a very old pip without PEP 517 support"
+files = ["*.sh", "*.md", "Makefile", "justfile", "Justfile", "*.yml", "*.yaml", "*.rst"]
+pattern = "python(?:3)?\\s+setup\\.py\\s+(?:develop|install)\\b"
+replacement = "pip install -e ."
+
+[[rule]]
+id = "deprecated-lib2to3-tooling"
+requires = ["3.13::removed::pep594_dead_batteries_removed"]
+since = "3.13"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Replace `2to3` / `lib2to3` usage with `ruff check --select UP --fix`, `pyupgrade`, or `libcst`"
+explanation = "`lib2to3` and the `2to3` script were removed in Python 3.13 (PEP 594); modern codemods are faster, preserve formatting, and understand current syntax."
+keep-when = "supporting Python < 3.13 on the machine that runs the tool"
+files = ["*.sh", "*.md", "Makefile", "justfile", "Justfile", "*.yml", "*.yaml", "*.rst", "*.toml", "*.cfg", "*.py"]
+pattern = "\\b2to3\\b|\\blib2to3\\b"

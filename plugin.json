@@ -1,0 +1,49 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "python-modernize",
+  "version": "0.1.0",
+  "description": "Consult the version-accurate Python 3.8–3.15 modernization catalog (124 curated entries across C1, C3, and C4 guidelines plus pyproject.toml and text rules) via progressive disclosure and verify changed lines in milliseconds with python-modernize --diff.",
+  "author": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "homepage": "https://github.com/inzgiba/python-modernize",
+  "repository": "https://github.com/inzgiba/python-modernize",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "python",
+    "modernize",
+    "pyupgrade",
+    "ruff",
+    "typing",
+    "linter",
+    "static-analysis",
+    "codemod",
+    "skill"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "python-modernize",
+        "shortDescription": "Modernize Python 3.8–3.15 projects",
+        "longDescription": "Progressive-disclosure Python modernization skill backed by the python-modernize CLI and embedded catalog (124 curated entries derived from 203 upstream CPython 3.8–3.15 release-inventory records, PEPs, and deprecation schedules).\n\nStep 1 loads the compact project-scoped index (`python-modernize guidelines list --impact high --format compact`) respecting the project's declared Python floor (requires-python, python_requires, classifiers, tooling targets), stub files, lazy annotation positions, and dependency declarations.\n\nStep 2 pulls full before/after examples, behavioral edge cases, and docs links only for relevant rule IDs in one batched call (`python-modernize explain <id>...`), covering both AST-detectable rules (`C1`/`C3`) and 76 type-wall idioms (`C4`).\n\nStep 3 verifies changed lines after editing with the fast read-only AST scanner (`python-modernize --diff --format compact`, opt-in transactional `--fix --verify`).",
+        "developerName": "inzgiba",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Load floor-accurate Python 3.8–3.15 modernization guidelines",
+          "Explain Python stdlib, typing, and PEP idioms with edge cases",
+          "Verify Python diffs in milliseconds without installing the project",
+          "Deduplicate modernization findings against Ruff"
+        ],
+        "websiteURL": "https://github.com/inzgiba/python-modernize",
+        "supportURL": "https://github.com/inzgiba/python-modernize/issues",
+        "termsOfServiceURL": "https://github.com/inzgiba/python-modernize/blob/main/LICENSE-MIT",
+        "defaultPrompt": [
+          "Load Python modernization guidelines for this project's declared Python floor",
+          "Modernize changed Python files in this branch and verify with python-modernize --diff",
+          "Explain which Python 3.11–3.15 idioms apply to this project without breaking its floor"
+        ]
+      }
+    }
+  }
+}

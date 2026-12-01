@@ -1,0 +1,19 @@
+[project]
+name = "xtask"
+version = "0.0.0"
+description = "Maintainer tooling for the *-modernize catalog family (inventory, check-catalog, export-ruff-candidates, stress-ui)"
+requires-python = ">=3.11"
+dependencies = ["python-modernize"]
+
+[project.scripts]
+xtask = "xtask.main:main_cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/xtask"]
+
+[tool.uv.sources]
+python-modernize = { workspace = true }

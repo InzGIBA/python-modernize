@@ -1,0 +1,1557 @@
+# Family- and section-classified triage ledger covering Python 3.8..=3.15.
+# Generated deterministically by `python -m xtask inventory` from `catalog/inventory/*.toml` and cross-linked
+# to `catalog/entries/*.toml`, `catalog/pyproject-rules.toml`, and `catalog/text-rules.toml`.
+covers = ["3.8", "3.15"]
+
+[[entry]]
+key = "3.8::lang::continue_in_finally"
+since = "3.8"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lang::f_string_debug_specifier"
+since = "3.8"
+outcome = "rule"
+rules = ["f-string-self-documenting"]
+reason = "covered by rule(s) f-string-self-documenting"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lang::pep570_positional_only"
+since = "3.8"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lang::pep572_walrus"
+since = "3.8"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::datetime_fromisocalendar"
+since = "3.8"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::functools_cached_property"
+since = "3.8"
+outcome = "rule"
+rules = ["cached-property"]
+reason = "covered by rule(s) cached-property"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::importlib_metadata"
+since = "3.8"
+outcome = "rule"
+rules = ["ci-eol-python", "importlib-metadata"]
+reason = "covered by rule(s) ci-eol-python, importlib-metadata"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::math_prod_isqrt_dist"
+since = "3.8"
+outcome = "rule"
+rules = ["math-prod"]
+reason = "covered by rule(s) math-prod"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::os_add_dll_directory"
+since = "3.8"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::pickle_protocol_5"
+since = "3.8"
+outcome = "rule"
+rules = ["pickle-protocol"]
+reason = "covered by rule(s) pickle-protocol"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::shutil_copytree_dirs_exist_ok"
+since = "3.8"
+outcome = "rule"
+rules = ["shutil-copytree"]
+reason = "covered by rule(s) shutil-copytree"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::statistics_fmean"
+since = "3.8"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::typing_literal_final_protocol"
+since = "3.8"
+outcome = "rule"
+rules = ["typing-extensions-mirror", "typing-final", "typing-literal", "typing-protocol", "typing-typeddict"]
+reason = "covered by rule(s) typing-extensions-mirror, typing-final, typing-literal, typing-protocol, typing-typeddict"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::lib::unittest_isolated_asyncio"
+since = "3.8"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::pep517_518"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-drop-wheel-requirement"]
+reason = "covered by rule(s) pyproject-drop-wheel-requirement"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::pep621"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-classifiers-eol", "pyproject-requires-python"]
+reason = "covered by rule(s) pyproject-classifiers-eol, pyproject-requires-python"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::pep639"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-license-spdx"]
+reason = "covered by rule(s) pyproject-license-spdx"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::pep735"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-dependency-groups", "pyproject-uv-dev-dependencies"]
+reason = "covered by rule(s) pyproject-dependency-groups, pyproject-uv-dev-dependencies"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::ruff_target_version"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-requires-python", "pyproject-tool-target-mismatch"]
+reason = "covered by rule(s) pyproject-requires-python, pyproject-tool-target-mismatch"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::setuptools_build_meta"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-legacy-build-backend"]
+reason = "covered by rule(s) pyproject-legacy-build-backend"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::note::ecosystem::uv_dev_dependencies"
+since = "3.8"
+outcome = "rule"
+rules = ["pyproject-uv-dev-dependencies"]
+reason = "covered by rule(s) pyproject-uv-dev-dependencies"
+checked-sources = ["catalog/inventory/ecosystem.toml"]
+
+[[entry]]
+key = "3.8::removed::typed_ast_deprecation"
+since = "3.8"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.8.toml"]
+
+[[entry]]
+key = "3.9::lang::pep584_dict_union"
+since = "3.9"
+outcome = "rule"
+rules = ["dict-merge"]
+reason = "covered by rule(s) dict-merge"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lang::pep585_builtin_generics"
+since = "3.9"
+outcome = "rule"
+rules = ["typing-generic-builtin"]
+reason = "covered by rule(s) typing-generic-builtin"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lang::pep593_annotated"
+since = "3.9"
+outcome = "rule"
+rules = ["typing-annotated"]
+reason = "covered by rule(s) typing-annotated"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lang::pep614_relaxed_decorators"
+since = "3.9"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::ast_unparse"
+since = "3.9"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::asyncio_to_thread"
+since = "3.9"
+outcome = "rule"
+rules = ["asyncio-to-thread"]
+reason = "covered by rule(s) asyncio-to-thread"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::functools_cache"
+since = "3.9"
+outcome = "rule"
+rules = ["functools-cache"]
+reason = "covered by rule(s) functools-cache"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::importlib_resources_files"
+since = "3.9"
+outcome = "needs-types"
+reason = "stdlib convenience method/wrapper (C4: requires receiver type resolution for sound detection)"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::math_lcm_variadic_gcd"
+since = "3.9"
+outcome = "rule"
+rules = ["math-gcd-lcm-variadic"]
+reason = "covered by rule(s) math-gcd-lcm-variadic"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::os_waitstatus_to_exitcode"
+since = "3.9"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::pathlib_is_relative_to"
+since = "3.9"
+outcome = "rule"
+rules = ["pathlib-is-relative-to"]
+reason = "covered by rule(s) pathlib-is-relative-to"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::pep615_graphlib"
+since = "3.9"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::pep615_zoneinfo"
+since = "3.9"
+outcome = "rule"
+rules = ["zoneinfo"]
+reason = "covered by rule(s) zoneinfo"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::pep616_remove_prefix"
+since = "3.9"
+outcome = "rule"
+rules = ["str-removeprefix"]
+reason = "covered by rule(s) str-removeprefix"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::random_randbytes"
+since = "3.9"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::lib::signal_pidfd_send_signal"
+since = "3.9"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.9::removed::pep620_c_api"
+since = "3.9"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.9.toml"]
+
+[[entry]]
+key = "3.10::lang::pep604_union_types"
+since = "3.10"
+outcome = "rule"
+rules = ["typing-optional", "typing-union"]
+reason = "covered by rule(s) typing-optional, typing-union"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lang::pep612_paramspec"
+since = "3.10"
+outcome = "rule"
+rules = ["typing-paramspec"]
+reason = "covered by rule(s) typing-paramspec"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lang::pep613_type_alias"
+since = "3.10"
+outcome = "rule"
+rules = ["typing-type-alias"]
+reason = "covered by rule(s) typing-type-alias"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lang::pep634_pattern_matching"
+since = "3.10"
+outcome = "rule"
+rules = ["pattern-matching"]
+reason = "covered by rule(s) pattern-matching"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lang::pep647_type_guard"
+since = "3.10"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::bisect_key"
+since = "3.10"
+outcome = "rule"
+rules = ["bisect-key"]
+reason = "covered by rule(s) bisect-key"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::contextlib_aclosing"
+since = "3.10"
+outcome = "rule"
+rules = ["contextlib-aclosing"]
+reason = "covered by rule(s) contextlib-aclosing"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::dataclass_kw_only_slots"
+since = "3.10"
+outcome = "rule"
+rules = ["dataclass-kw-only-slots"]
+reason = "covered by rule(s) dataclass-kw-only-slots"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::encoding_locale"
+since = "3.10"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::inspect_get_annotations"
+since = "3.10"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::int_bit_count"
+since = "3.10"
+outcome = "rule"
+rules = ["int-bit-count"]
+reason = "covered by rule(s) int-bit-count"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::itertools_pairwise"
+since = "3.10"
+outcome = "rule"
+rules = ["itertools-pairwise"]
+reason = "covered by rule(s) itertools-pairwise"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::pathlib_hardlink_to"
+since = "3.10"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::statistics_correlation"
+since = "3.10"
+outcome = "rule"
+rules = ["statistics-correlation"]
+reason = "covered by rule(s) statistics-correlation"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::types_union_ellipsis_none"
+since = "3.10"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.10::lib::zip_strict"
+since = "3.10"
+outcome = "rule"
+rules = ["zip-strict"]
+reason = "covered by rule(s) zip-strict"
+checked-sources = ["catalog/inventory/3.10.toml"]
+
+[[entry]]
+key = "3.11::lang::pep654_exception_groups"
+since = "3.11"
+outcome = "rule"
+rules = ["exception-groups"]
+reason = "covered by rule(s) exception-groups"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lang::pep657_fine_grained_locations"
+since = "3.11"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lang::pep678_exception_notes"
+since = "3.11"
+outcome = "rule"
+rules = ["exception-add-note"]
+reason = "covered by rule(s) exception-add-note"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::asyncio_barrier"
+since = "3.11"
+outcome = "rule"
+rules = ["asyncio-barrier"]
+reason = "covered by rule(s) asyncio-barrier"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::asyncio_runner"
+since = "3.11"
+outcome = "rule"
+rules = ["asyncio-runner"]
+reason = "covered by rule(s) asyncio-runner"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::asyncio_task_cancelling"
+since = "3.11"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::asyncio_taskgroup"
+since = "3.11"
+outcome = "rule"
+rules = ["asyncio-taskgroup"]
+reason = "covered by rule(s) asyncio-taskgroup"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::asyncio_timeout"
+since = "3.11"
+outcome = "rule"
+rules = ["asyncio-timeout"]
+reason = "covered by rule(s) asyncio-timeout"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::contextlib_chdir"
+since = "3.11"
+outcome = "rule"
+rules = ["contextlib-chdir"]
+reason = "covered by rule(s) contextlib-chdir"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::datetime_fromisoformat_iso8601"
+since = "3.11"
+outcome = "rule"
+rules = ["dateutil-isoparse"]
+reason = "covered by rule(s) dateutil-isoparse"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::datetime_utc"
+since = "3.11"
+outcome = "rule"
+rules = ["datetime-utc", "datetime-utcnow", "pytz-utc"]
+reason = "covered by rule(s) datetime-utc, datetime-utcnow, pytz-utc"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::enum_strenum"
+since = "3.11"
+outcome = "rule"
+rules = ["enum-strenum"]
+reason = "covered by rule(s) enum-strenum"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::hashlib_file_digest"
+since = "3.11"
+outcome = "rule"
+rules = ["hashlib-file-digest"]
+reason = "covered by rule(s) hashlib-file-digest"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::logging_get_level_names"
+since = "3.11"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::logging_handlers_introspection"
+since = "3.11"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::math_cbrt_exp2"
+since = "3.11"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::operator_call"
+since = "3.11"
+outcome = "rule"
+rules = ["operator-call"]
+reason = "covered by rule(s) operator-call"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::sys_exception"
+since = "3.11"
+outcome = "rule"
+rules = ["sys-exc-info"]
+reason = "covered by rule(s) sys-exc-info"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::tomllib"
+since = "3.11"
+outcome = "rule"
+rules = ["toml-to-tomllib", "tomli-to-tomllib"]
+reason = "covered by rule(s) toml-to-tomllib, tomli-to-tomllib"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_assert_never"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-never"]
+reason = "covered by rule(s) typing-never"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_dataclass_transform"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-dataclass-transform"]
+reason = "covered by rule(s) typing-dataclass-transform"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_get_overloads"
+since = "3.11"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_literal_string"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-literal-string"]
+reason = "covered by rule(s) typing-literal-string"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_never"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-never"]
+reason = "covered by rule(s) typing-never"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_required_not_required"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-required-notrequired"]
+reason = "covered by rule(s) typing-required-notrequired"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_self"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-self"]
+reason = "covered by rule(s) typing-self"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::lib::typing_typevartuple"
+since = "3.11"
+outcome = "rule"
+rules = ["typing-typevartuple"]
+reason = "covered by rule(s) typing-typevartuple"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.11::removed::typing_io_re_removed_313"
+since = "3.11"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.11.toml"]
+
+[[entry]]
+key = "3.12::lang::asyncio_loop_factory"
+since = "3.12"
+outcome = "rule"
+rules = ["asyncio-policies"]
+reason = "covered by rule(s) asyncio-policies"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lang::pep695_type_params"
+since = "3.12"
+outcome = "rule"
+rules = ["pep695-type-params", "type-statement"]
+reason = "covered by rule(s) pep695-type-params, type-statement"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lang::pep695_type_params_lazy"
+since = "3.12"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lang::pep701_fstrings"
+since = "3.12"
+outcome = "rule"
+rules = ["f-strings-pep701"]
+reason = "covered by rule(s) f-strings-pep701"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lang::pep709_comprehension_inlining"
+since = "3.12"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lang::typing_pep695_type_alias_runtime"
+since = "3.12"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::asyncio_eager_task_factory"
+since = "3.12"
+outcome = "rule"
+rules = ["asyncio-eager-task-factory"]
+reason = "covered by rule(s) asyncio-eager-task-factory"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::calendar_constants"
+since = "3.12"
+outcome = "rule"
+rules = ["calendar-constants"]
+reason = "covered by rule(s) calendar-constants"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::collections_abc_buffer"
+since = "3.12"
+outcome = "rule"
+rules = ["collections-abc-buffer"]
+reason = "covered by rule(s) collections-abc-buffer"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::itertools_batched"
+since = "3.12"
+outcome = "rule"
+rules = ["itertools-batched"]
+reason = "covered by rule(s) itertools-batched"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::math_sumprod"
+since = "3.12"
+outcome = "rule"
+rules = ["math-sumprod"]
+reason = "covered by rule(s) math-sumprod"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::pathlib_walk"
+since = "3.12"
+outcome = "rule"
+rules = ["pathlib-walk"]
+reason = "covered by rule(s) pathlib-walk"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::sqlite3_autocommit"
+since = "3.12"
+outcome = "rule"
+rules = ["sqlite3-autocommit"]
+reason = "covered by rule(s) sqlite3-autocommit"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::sys_monitoring"
+since = "3.12"
+outcome = "rule"
+rules = ["sys-monitoring"]
+reason = "covered by rule(s) sys-monitoring"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::tarfile_extraction_filters"
+since = "3.12"
+outcome = "rule"
+rules = ["tar-extraction-filter"]
+reason = "covered by rule(s) tar-extraction-filter"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::typing_override"
+since = "3.12"
+outcome = "rule"
+rules = ["typing-override"]
+reason = "covered by rule(s) typing-override"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::lib::typing_type_alias_type"
+since = "3.12"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::datetime_utcnow_deprecation"
+since = "3.12"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::modules_removed_distutils"
+since = "3.12"
+outcome = "rule"
+rules = ["py312-removed-modules"]
+reason = "covered by rule(s) py312-removed-modules"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::multiprocessing_fork_warning"
+since = "3.12"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::pkgutil_imp_importer_removed"
+since = "3.12"
+outcome = "rule"
+rules = ["py312-removed-api"]
+reason = "covered by rule(s) py312-removed-api"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::ssl_wrap_socket_removed"
+since = "3.12"
+outcome = "rule"
+rules = ["py312-removed-api"]
+reason = "covered by rule(s) py312-removed-api"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::typing_bytestring_deprecated"
+since = "3.12"
+outcome = "rule"
+rules = ["typing-bytestring"]
+reason = "covered by rule(s) typing-bytestring"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::typing_io_re_deprecated"
+since = "3.12"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::typing_text_deprecated_312"
+since = "3.12"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.12::removed::unittest_aliases_removed"
+since = "3.12"
+outcome = "rule"
+rules = ["py312-removed-api", "unittest-assert-aliases"]
+reason = "covered by rule(s) py312-removed-api, unittest-assert-aliases"
+checked-sources = ["catalog/inventory/3.12.toml"]
+
+[[entry]]
+key = "3.13::lang::pep667_frame_locals"
+since = "3.13"
+outcome = "rule"
+rules = ["frame-locals"]
+reason = "covered by rule(s) frame-locals"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lang::pep696_type_var_defaults"
+since = "3.13"
+outcome = "rule"
+rules = ["pep696-type-var-defaults"]
+reason = "covered by rule(s) pep696-type-var-defaults"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::argparse_deprecated_arg"
+since = "3.13"
+outcome = "rule"
+rules = ["argparse-deprecated"]
+reason = "covered by rule(s) argparse-deprecated"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::array_w_typecode"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::asyncio_queue_shutdown"
+since = "3.13"
+outcome = "rule"
+rules = ["asyncio-queue-shutdown"]
+reason = "covered by rule(s) asyncio-queue-shutdown"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::base64_z85"
+since = "3.13"
+outcome = "rule"
+rules = ["base64-z85"]
+reason = "covered by rule(s) base64-z85"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::copy_replace"
+since = "3.13"
+outcome = "rule"
+rules = ["copy-replace"]
+reason = "covered by rule(s) copy-replace"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::dbm_sqlite3"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::glob_translate"
+since = "3.13"
+outcome = "rule"
+rules = ["glob-translate"]
+reason = "covered by rule(s) glob-translate"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::importlib_resources_multiple_args"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::itertools_batched_strict"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::mimetypes_guess_file_type"
+since = "3.13"
+outcome = "rule"
+rules = ["mimetypes-guess-file-type"]
+reason = "covered by rule(s) mimetypes-guess-file-type"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::os_process_cpu_count"
+since = "3.13"
+outcome = "rule"
+rules = ["os-process-cpu-count"]
+reason = "covered by rule(s) os-process-cpu-count"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::pathlib_from_uri"
+since = "3.13"
+outcome = "rule"
+rules = ["pathlib-from-uri"]
+reason = "covered by rule(s) pathlib-from-uri"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::queue_shutdown"
+since = "3.13"
+outcome = "rule"
+rules = ["asyncio-queue-shutdown"]
+reason = "covered by rule(s) asyncio-queue-shutdown"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::re_pattern_error"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::statistics_kde"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::typing_no_default"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::typing_protocol_introspection"
+since = "3.13"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::typing_readonly"
+since = "3.13"
+outcome = "rule"
+rules = ["typing-readonly"]
+reason = "covered by rule(s) typing-readonly"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::typing_typeis"
+since = "3.13"
+outcome = "rule"
+rules = ["typing-typeis"]
+reason = "covered by rule(s) typing-typeis"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::lib::warnings_deprecated"
+since = "3.13"
+outcome = "rule"
+rules = ["warnings-deprecated"]
+reason = "covered by rule(s) warnings-deprecated"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::note::experimental_jit"
+since = "3.13"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::note::free_threading_experimental"
+since = "3.13"
+outcome = "rule"
+rules = ["free-threading"]
+reason = "covered by rule(s) free-threading"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::locale_resetlocale_removed"
+since = "3.13"
+outcome = "rule"
+rules = ["py313-removed-api"]
+reason = "covered by rule(s) py313-removed-api"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::pathlib_is_reserved_deprecated"
+since = "3.13"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::pep594_dead_batteries_removed"
+since = "3.13"
+outcome = "rule"
+rules = ["deprecated-lib2to3-tooling", "py313-removed-modules"]
+reason = "covered by rule(s) deprecated-lib2to3-tooling, py313-removed-modules"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::platform_java_ver_deprecated"
+since = "3.13"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::typing_anystr_deprecated"
+since = "3.13"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::typing_bytestring_removal_317"
+since = "3.13"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::typing_io_re_removed"
+since = "3.13"
+outcome = "rule"
+rules = ["py313-removed-api", "typing-io-re"]
+reason = "covered by rule(s) py313-removed-api, typing-io-re"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::typing_namedtuple_kw_deprecated"
+since = "3.13"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.13::removed::unittest_find_test_cases_removed"
+since = "3.13"
+outcome = "rule"
+rules = ["py313-removed-api"]
+reason = "covered by rule(s) py313-removed-api"
+checked-sources = ["catalog/inventory/3.13.toml"]
+
+[[entry]]
+key = "3.14::lang::pep649_deferred_annotations"
+since = "3.14"
+outcome = "rule"
+rules = ["deferred-annotations"]
+reason = "covered by rule(s) deferred-annotations"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lang::pep750_t_strings"
+since = "3.14"
+outcome = "rule"
+rules = ["t-strings"]
+reason = "covered by rule(s) t-strings"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lang::pep758_except_without_parens"
+since = "3.14"
+outcome = "rule"
+rules = ["pep758-except-without-parens"]
+reason = "covered by rule(s) pep758-except-without-parens"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lang::pep765_finally_control_flow"
+since = "3.14"
+outcome = "rule"
+rules = ["pep765-finally-control-flow"]
+reason = "covered by rule(s) pep765-finally-control-flow"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::annotationlib"
+since = "3.14"
+outcome = "rule"
+rules = ["deferred-annotations"]
+reason = "covered by rule(s) deferred-annotations"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::argparse_suggest_on_error"
+since = "3.14"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::compression_zstd"
+since = "3.14"
+outcome = "rule"
+rules = ["compression-zstd"]
+reason = "covered by rule(s) compression-zstd"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::concurrent_interpreters"
+since = "3.14"
+outcome = "rule"
+rules = ["concurrent-interpreters"]
+reason = "covered by rule(s) concurrent-interpreters"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::datetime_strptime_date_time"
+since = "3.14"
+outcome = "rule"
+rules = ["datetime-strptime"]
+reason = "covered by rule(s) datetime-strptime"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::functools_placeholder"
+since = "3.14"
+outcome = "rule"
+rules = ["functools-placeholder"]
+reason = "covered by rule(s) functools-placeholder"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::functools_reduce_initial"
+since = "3.14"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::heapq_max_public"
+since = "3.14"
+outcome = "rule"
+rules = ["heapq-max-private"]
+reason = "covered by rule(s) heapq-max-private"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::io_reader_writer"
+since = "3.14"
+outcome = "rule"
+rules = ["io-reader-writer"]
+reason = "covered by rule(s) io-reader-writer"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::map_strict"
+since = "3.14"
+outcome = "rule"
+rules = ["map-strict"]
+reason = "covered by rule(s) map-strict"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::operator_is_none"
+since = "3.14"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::pathlib_copy_move_info"
+since = "3.14"
+outcome = "rule"
+rules = ["pathlib-copy-move"]
+reason = "covered by rule(s) pathlib-copy-move"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::pickle_default_protocol_5"
+since = "3.14"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::tarfile_default_filter_data"
+since = "3.14"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::typing_union_is_uniontype"
+since = "3.14"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::unittest_new_asserts"
+since = "3.14"
+outcome = "rule"
+rules = ["unittest-assert-startswith"]
+reason = "covered by rule(s) unittest-assert-startswith"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::lib::uuid_v6_v7_v8"
+since = "3.14"
+outcome = "rule"
+rules = ["uuid-v7"]
+reason = "covered by rule(s) uuid-v7"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::note::functools_partial_descriptor"
+since = "3.14"
+outcome = "rule"
+rules = ["functools-partial-method"]
+reason = "covered by rule(s) functools-partial-method"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::note::multiprocessing_forkserver_default"
+since = "3.14"
+outcome = "rule"
+rules = ["multiprocessing-forkserver"]
+reason = "covered by rule(s) multiprocessing-forkserver"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::ast_legacy_nodes_removed"
+since = "3.14"
+outcome = "rule"
+rules = ["py314-removed-api"]
+reason = "covered by rule(s) py314-removed-api"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::asyncio_get_event_loop_runtimeerror"
+since = "3.14"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::asyncio_iscoroutinefunction_deprecated"
+since = "3.14"
+outcome = "rule"
+rules = ["asyncio-iscoroutinefunction"]
+reason = "covered by rule(s) asyncio-iscoroutinefunction"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::asyncio_policies_deprecated"
+since = "3.14"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::collections_abc_bytestring_removal_317"
+since = "3.14"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::importlib_abc_resources_moved"
+since = "3.14"
+outcome = "rule"
+rules = ["py314-removed-api"]
+reason = "covered by rule(s) py314-removed-api"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::pkgutil_get_loader_removed"
+since = "3.14"
+outcome = "rule"
+rules = ["py314-removed-api"]
+reason = "covered by rule(s) py314-removed-api"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::pty_sqlite3_urllib_removed"
+since = "3.14"
+outcome = "rule"
+rules = ["py314-removed-api"]
+reason = "covered by rule(s) py314-removed-api"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.14::removed::typing_uniontype_shim"
+since = "3.14"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.14.toml"]
+
+[[entry]]
+key = "3.15::lang::pep661_sentinel"
+since = "3.15"
+outcome = "rule"
+rules = ["sentinel"]
+reason = "covered by rule(s) sentinel"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lang::pep798_unpacking_in_comprehensions"
+since = "3.15"
+outcome = "rule"
+rules = ["unpacking-in-comprehensions"]
+reason = "covered by rule(s) unpacking-in-comprehensions"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lang::pep810_lazy_imports"
+since = "3.15"
+outcome = "rule"
+rules = ["lazy-imports"]
+reason = "covered by rule(s) lazy-imports"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lang::pep814_frozendict"
+since = "3.15"
+outcome = "rule"
+rules = ["frozendict"]
+reason = "covered by rule(s) frozendict"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::asyncio_taskgroup_cancel"
+since = "3.15"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::bytearray_take_bytes"
+since = "3.15"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::importcycleerror"
+since = "3.15"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::json_array_hook"
+since = "3.15"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::math_integer"
+since = "3.15"
+outcome = "rule"
+rules = ["math-integer"]
+reason = "covered by rule(s) math-integer"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::profiling"
+since = "3.15"
+outcome = "rule"
+rules = ["profiling"]
+reason = "covered by rule(s) profiling"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::re_prefixmatch"
+since = "3.15"
+outcome = "rule"
+rules = ["re-prefixmatch"]
+reason = "covered by rule(s) re-prefixmatch"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::threading_iterators"
+since = "3.15"
+outcome = "rule"
+rules = ["threading-iterators"]
+reason = "covered by rule(s) threading-iterators"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::types_framelocalsproxy"
+since = "3.15"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::typing_disjoint_base"
+since = "3.15"
+outcome = "no-old-form"
+reason = "net-new standard library API, language feature, or platform capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::typing_typeddict_closed"
+since = "3.15"
+outcome = "rule"
+rules = ["typeddict-closed"]
+reason = "covered by rule(s) typeddict-closed"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::lib::typing_typeform"
+since = "3.15"
+outcome = "rule"
+rules = ["typing-typeform"]
+reason = "covered by rule(s) typing-typeform"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::note::free_threading_official"
+since = "3.15"
+outcome = "out-of-scope"
+reason = "build-time, platform-specific, C-API, or runtime-internal change with no source-level idiom"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::note::utf8_mode_default"
+since = "3.15"
+outcome = "rule"
+rules = ["utf8-mode"]
+reason = "covered by rule(s) utf8-mode"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::ctypes_setpointertype_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::glob0_glob1_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::http_cgi_handler_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::importlib_load_module_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::importlib_resources_files_kw_removed"
+since = "3.15"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::pathlib_is_reserved_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::platform_java_ver_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::sre_modules_removed"
+since = "3.15"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::threading_rlock_args_removed"
+since = "3.15"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::typing_namedtuple_kw_removed"
+since = "3.15"
+outcome = "no-old-form"
+reason = "removal / deprecation notice without a single universal legacy idiom (see the removal rules)"
+checked-sources = ["catalog/inventory/3.15.toml"]
+
+[[entry]]
+key = "3.15::removed::wave_mark_api_removed"
+since = "3.15"
+outcome = "rule"
+rules = ["py315-removed-api"]
+reason = "covered by rule(s) py315-removed-api"
+checked-sources = ["catalog/inventory/3.15.toml"]

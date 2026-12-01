@@ -1,0 +1,1172 @@
+# Open Knowledge Catalog: Python 3.11..=3.12
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/python_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+
+# ============================================================================
+# Executable rules unlocked by Python 3.11
+# ============================================================================
+
+[[entry]]
+id = "datetime-utc"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "3.11"
+summary = "Use `datetime.UTC` instead of `datetime.timezone.utc`"
+message = "use `datetime.UTC` (Python 3.11) instead of `datetime.timezone.utc`"
+requires = ["3.11::lib::datetime_utc"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.11"
+ruff-lint = { name = "UP017", relation = "same-fix" }
+before-example = """
+from datetime import datetime, timezone
+now = datetime.now(timezone.utc)
+"""
+after-example = """
+from datetime import datetime, UTC
+now = datetime.now(UTC)
+"""
+
+[[entry]]
+id = "datetime-utcnow"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "3.11"
+summary = "Use `datetime.now(UTC)` / `datetime.fromtimestamp(ts, UTC)` instead of the deprecated naive `utcnow()` / `utcfromtimestamp()`"
+message = "`datetime.utcnow()` / `utcfromtimestamp()` are deprecated since Python 3.12; they return naive datetimes — use aware `datetime.now(UTC)` / `datetime.fromtimestamp(ts, UTC)`"
+requires = ["3.11::lib::datetime_utc"]
+see-also = ["3.12::removed::datetime_utcnow_deprecation"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "the modern calls return *aware* datetimes; audit comparisons and arithmetic with naive datetimes before applying"
+verified-by = "build"
+semver = "none"
+keep-when = "the surrounding code depends on naive UTC datetimes (e.g. columns without time zone support) and cannot be migrated in one step"
+before-example = """
+stamp = datetime.utcnow()
+created = datetime.utcfromtimestamp(payload["ts"])
+"""
+after-example = """
+from datetime import UTC
+stamp = datetime.now(UTC)
+created = datetime.fromtimestamp(payload["ts"], UTC)
+"""
+[entry.behavior]
+evaluation = "same (one call, one clock read)"
+evaluation-count = "same"
+exceptions = "same (`ValueError` / `OverflowError` / `OSError` for out-of-range timestamps)"
+type-checking = "both return `datetime`; the aware flag is invisible to type checkers"
+runtime = "`utcnow()` returned a naive datetime (tzinfo=None); `now(UTC)` returns tzinfo=UTC, which changes `==`, subtraction, and serialization output"
+
+[[entry]]
+id = "sys-exc-info"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.11"
+summary = "Use `sys.exception()` instead of `sys.exc_info()[1]`"
+message = "use `sys.exception()` (Python 3.11) to get the exception currently being handled instead of `sys.exc_info()[1]`"
+requires = ["3.11::lib::sys_exception"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.11 or the type / traceback from the `exc_info()` tuple is needed as well"
+before-example = """
+err = sys.exc_info()[1]
+"""
+after-example = """
+err = sys.exception()
+"""
+
+[[entry]]
+id = "tomli-to-tomllib"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.11"
+summary = "Use the standard library `tomllib` instead of the third-party `tomli` (PEP 680)"
+message = "`tomllib` (Python 3.11, PEP 680) is the standard-library TOML parser; `tomli` exposes the same `load` / `loads` / `TOMLDecodeError` API"
+requires = ["3.11::lib::tomllib"]
+requires-dependency = "tomli"
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+semver = "none"
+keep-when = "supporting Python < 3.11, relying on `tomli` extras that `tomllib` does not provide, or needing TOML 1.1 syntax (`tomllib` gained 1.1 support only in 3.15; recent `tomli` releases accept it)"
+before-example = """
+import tomli
+config = tomli.loads(text)
+with open("pyproject.toml", "rb") as fh:
+    data = tomli.load(fh)
+"""
+after-example = """
+import tomllib
+config = tomllib.loads(text)
+with open("pyproject.toml", "rb") as fh:
+    data = tomllib.load(fh)
+"""
+
+[[entry]]
+id = "toml-to-tomllib"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.11"
+summary = "Use `tomllib.loads(s)` instead of the `toml` package for reading TOML; `toml.load(path)` needs a binary file object"
+message = "replace `toml.loads(s)` with `tomllib.loads(s)` (PEP 680); `tomllib.load()` takes a binary file object, not a path or text handle, and `tomllib` cannot write TOML"
+requires = ["3.11::lib::tomllib"]
+requires-dependency = "toml"
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`toml.dump` / `toml.dumps` have no standard-library equivalent (keep `toml`, `tomli-w`, or `tomlkit` for writing); `toml.load(path)` must become `tomllib.load(open(path, \"rb\"))`"
+verified-by = "build"
+semver = "none"
+keep-when = "the project also writes TOML, passes path strings to `toml.load`, or supports Python < 3.11"
+before-example = """
+import toml
+settings = toml.loads(text)
+"""
+after-example = """
+import tomllib
+settings = tomllib.loads(text)
+"""
+[entry.behavior]
+evaluation = "same for `loads`"
+evaluation-count = "same"
+exceptions = "`toml` raised `toml.TomlDecodeError`; `tomllib` raises `tomllib.TOMLDecodeError` (update `except` clauses)"
+type-checking = "`tomllib` ships inline types; `toml` needed type stubs"
+runtime = "`tomllib.loads` accepts only `str`, like `toml.loads`"
+
+[[entry]]
+id = "pytz-utc"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.11"
+summary = "Use `datetime.UTC` instead of `pytz.utc` when a fixed UTC `tzinfo` is needed"
+message = "`pytz.utc` (a pytz `StaticTzInfo`) can be replaced by `datetime.UTC` (Python 3.11) wherever it is used as a plain `tzinfo`"
+requires = ["3.11::lib::datetime_utc"]
+see-also = ["3.9::lib::pep615_zoneinfo"]
+requires-dependency = "pytz"
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`pytz.utc.localize(dt)` / `normalize()` have no equivalent — use `dt.replace(tzinfo=datetime.UTC)`; migrate named zones to `zoneinfo.ZoneInfo`"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "pytz-specific APIs (`localize`, `normalize`, `localize` with `is_dst`) are used on the same object, or supporting Python < 3.11"
+before-example = """
+import pytz
+started = datetime.now(tz=pytz.utc)
+"""
+after-example = """
+from datetime import UTC
+started = datetime.now(UTC)
+"""
+
+[[entry]]
+id = "dateutil-isoparse"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "3.11"
+summary = "Use `datetime.fromisoformat(s)` instead of `dateutil.parser.isoparse(s)` (3.11 accepts full ISO 8601)"
+message = "`datetime.fromisoformat` accepts most ISO 8601 strings since Python 3.11 (including `Z`, fractional seconds, and no separator); `dateutil.parser.isoparse` is no longer needed"
+requires = ["3.11::lib::datetime_fromisoformat_iso8601"]
+requires-dependency = "python-dateutil"
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`isoparse` accepts some extended forms (`dateutil` handles more separators); verify the inputs conform to RFC 3339 / ISO 8601"
+verified-by = "build"
+semver = "none"
+keep-when = "parsing non-ISO date strings (`dateutil.parser.parse`), needing `dateutil`-specific relaxed forms, or supporting Python < 3.11"
+before-example = """
+from dateutil.parser import isoparse
+updated = isoparse(row["updated_at"])
+"""
+after-example = """
+from datetime import datetime
+updated = datetime.fromisoformat(row["updated_at"])
+"""
+
+[[entry]]
+id = "hashlib-file-digest"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.11"
+summary = "Use `hashlib.file_digest(f, \"sha256\")` instead of a chunked `read()` + `update()` loop"
+message = "`hashlib.file_digest` (Python 3.11) hashes a file object in bounded memory with an optimized C path; the manual chunk loop is slower and easy to get wrong"
+requires = ["3.11::lib::hashlib_file_digest"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the loop hashes every chunk of a binary file object opened in `rb` mode; `file_digest` requires a file opened in binary mode without buffering changes"
+verified-by = "reading"
+semver = "none"
+keep-when = "the loop hashes a stream that is not a file object, mixes in non-file data, or supporting Python < 3.11"
+before-example = """
+h = hashlib.sha256()
+for chunk in iter(lambda: fh.read(1 << 20), b""):
+    h.update(chunk)
+digest = h.hexdigest()
+"""
+after-example = """
+digest = hashlib.file_digest(fh, "sha256").hexdigest()
+"""
+
+[[entry]]
+id = "contextlib-chdir"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.11"
+summary = "Use `with contextlib.chdir(path):` instead of `os.chdir()` + `try/finally` restoring the old directory"
+message = "`contextlib.chdir` (Python 3.11) is a context manager that changes the working directory and always restores it on exit"
+requires = ["3.11::lib::contextlib_chdir"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the `finally` block restores the previous directory unconditionally; `contextlib.chdir` restores it even on exceptions"
+verified-by = "reading"
+semver = "none"
+keep-when = "the directory change must outlive the block, threads are affected differently, or supporting Python < 3.11"
+before-example = """
+old = os.getcwd()
+os.chdir(build_dir)
+try:
+    run_build()
+finally:
+    os.chdir(old)
+"""
+after-example = """
+from contextlib import chdir
+with chdir(build_dir):
+    run_build()
+"""
+
+# ============================================================================
+# Executable rules unlocked by Python 3.12
+# ============================================================================
+
+[[entry]]
+id = "asyncio-policies"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.12"
+summary = "Pass `loop_factory=` to `asyncio.run()` / `asyncio.Runner` instead of the deprecated event-loop policy system"
+message = "the asyncio policy system (`get_event_loop_policy`, `set_event_loop_policy`, `WindowsSelectorEventLoopPolicy`, ...) is deprecated since Python 3.14 and removed in 3.16; select the loop with `asyncio.run(..., loop_factory=...)` (3.12)"
+requires = ["3.12::lang::asyncio_loop_factory"]
+see-also = ["3.14::removed::asyncio_policies_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "policies were process-global while `loop_factory` is per call — verify no third-party code reads the policy"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.12 or a library still installs its own policy (e.g. `nest_asyncio`, older `Jupyter`)"
+before-example = """
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+asyncio.run(main())
+"""
+after-example = """
+from asyncio import WindowsSelectorEventLoop
+asyncio.run(main(), loop_factory=WindowsSelectorEventLoop)
+"""
+
+[[entry]]
+id = "math-sumprod"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "3.12"
+summary = "Use `math.sumprod(p, q)` instead of `sum(x * y for x, y in zip(p, q))`"
+message = "use `math.sumprod` (Python 3.12) instead of the generator sum; it is faster and more accurate for floats"
+requires = ["3.12::lib::math_sumprod"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`sumprod` uses extended precision for floats, so results can differ in the last ulp from `sum(x * y)`; verify this is acceptable for numeric tests"
+verified-by = "reading"
+semver = "none"
+keep-when = "the operands are not equal-length sequences, the element product must be computed with custom `__mul__`, or bit-exact float results are required"
+before-example = """
+dot = sum(a * b for a, b in zip(xs, ys))
+"""
+after-example = """
+import math
+dot = math.sumprod(xs, ys)
+"""
+[entry.behavior]
+evaluation = "same (pairwise products summed left to right)"
+evaluation-count = "same"
+exceptions = "`sumprod` raises `ValueError` when inputs have different lengths; `zip` silently truncates"
+type-checking = "returns `int` for two int iterables, `float` otherwise"
+runtime = "extended-precision accumulation for floats (compensated summation): results may differ in the last bits"
+
+[[entry]]
+id = "calendar-constants"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.12"
+summary = "Use `calendar.JANUARY` ... `calendar.DECEMBER` instead of the deprecated `calendar.January` ... aliases"
+message = "`calendar.January` (and the other month aliases) are deprecated since Python 3.12; use the upper-case constants"
+requires = ["3.12::lib::calendar_constants"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.12"
+before-example = """
+first = calendar.January
+"""
+after-example = """
+first = calendar.JANUARY
+"""
+
+[[entry]]
+id = "tar-extraction-filter"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "3.12"
+summary = "Pass `filter=\"data\"` to `tarfile.extractall()` / `extract()` (PEP 706) to block path-traversal and dangerous members"
+message = "without `filter=`, extraction uses the `fully_trusted` behavior (a `DeprecationWarning` since 3.12, default changed to `data` in 3.14); pass `filter=\"data\"` explicitly"
+requires = ["3.12::lib::tarfile_extraction_filters"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "verify the receiver is a `tarfile.TarFile`; the `data` filter rejects absolute paths, links escaping the destination, and device files — archives relying on those need `tar_filter` or `fully_trusted_filter`"
+verified-by = "reading"
+semver = "none"
+keep-when = "archives legitimately contain absolute paths, devices, or special files (choose `tar_filter`), or supporting Python < 3.12 without the backported security releases"
+before-example = """
+with tarfile.open(archive) as tar:
+    tar.extractall(dest)
+"""
+after-example = """
+with tarfile.open(archive) as tar:
+    tar.extractall(dest, filter="data")
+"""
+[entry.behavior]
+evaluation = "same"
+evaluation-count = "same"
+exceptions = "the `data` filter raises `AbsolutePathError`, `OutsideDestinationError`, `SpecialFileError`, and `LinkOutsideDestinationError` (all `FilterError`, a subclass of `TarError`) for rejected members"
+type-checking = "unrelated to static typing"
+runtime = "the filter was backported to 3.8.17+, 3.9.17+, 3.10.12+, and 3.11.4+, so passing it explicitly is safe on patched interpreters"
+
+[[entry]]
+id = "py312-removed-modules"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.12"
+summary = "Do not import modules removed in Python 3.12: `distutils`, `imp`, `asynchat`, `asyncore`, `smtpd`"
+message = "the module was removed in Python 3.12 (PEP 594 / PEP 632); import its documented successor"
+requires = ["3.12::removed::modules_removed_distutils"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the package still supports Python < 3.12 and the import is guarded with `sys.version_info` / `try` / `except ImportError`"
+before-example = """
+import distutils.version
+from distutils.util import strtobool
+import imp
+"""
+after-example = """
+from packaging.version import Version  # distutils.version.LooseVersion -> packaging.version.Version
+# distutils.util.strtobool: implement or use `distutils.util` shim from setuptools < 60
+from importlib import import_module  # imp.import_module
+"""
+
+[[entry]]
+id = "py312-removed-api"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.12"
+summary = "Do not use APIs removed in Python 3.11–3.12: `asyncio.coroutine`, `pkgutil.ImpImporter`, `ssl.wrap_socket`, ..."
+message = "the API was removed from the standard library; use the documented replacement"
+requires = [
+    "3.12::removed::unittest_aliases_removed",
+    "3.12::removed::ssl_wrap_socket_removed",
+    "3.12::removed::pkgutil_imp_importer_removed",
+]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the usage is guarded for Python < 3.12"
+before-example = """
+from pkgutil import ImpImporter
+ctx = ssl.wrap_socket(sock, keyfile=key, certfile=crt)
+"""
+after-example = """
+from importlib.abc import MetaPathFinder  # ImpImporter / ImpLoader
+ctx = ssl.create_default_context().wrap_socket(sock, keyfile=key, certfile=crt)
+"""
+
+[[entry]]
+id = "typing-bytestring"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.12"
+summary = "Replace the deprecated `typing.ByteString` / `collections.abc.ByteString` with `bytes | bytearray | memoryview` or `collections.abc.Buffer`"
+message = "`ByteString` is deprecated since Python 3.9 and removed in 3.17; use `collections.abc.Buffer` (3.12) for readable buffers or `bytes | bytearray | memoryview` for the exact legacy members"
+requires = ["3.12::removed::typing_bytestring_deprecated"]
+see-also = ["3.12::lib::collections_abc_buffer", "3.14::removed::collections_abc_bytestring_removal_317"]
+annotation = true
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`Buffer` is a protocol for anything exposing a readable buffer (includes `array.array`, `numpy` arrays); `bytes | bytearray | memoryview` keeps the exact `ByteString` members"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting type checkers without `Buffer` support or supporting Python < 3.12 with runtime evaluation of the annotation"
+ruff-lint = { name = "UP035", relation = "same-fix" }
+before-example = """
+from typing import ByteString
+def decode(data: ByteString) -> str: ...
+"""
+after-example = """
+def decode(data: bytes | bytearray | memoryview) -> str: ...
+"""
+
+[[entry]]
+id = "unittest-assert-aliases"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "3.12"
+summary = "Use modern `unittest` assert names: `assertEqual` instead of `assertEquals`, `assertRaisesRegex` instead of `assertRaisesRegexp`, ..."
+message = "the `assertEquals` / `failUnless*` aliases were removed in Python 3.12; use the modern `assert*` names"
+requires = ["3.12::removed::unittest_aliases_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never — the aliases no longer exist in 3.12+"
+ruff-lint = { name = "UP009", relation = "same-fix" }
+pylint = ["W1644", "W1655"]
+before-example = """
+self.assertEquals(result, 42)
+self.failUnlessRaises(ValueError, parse, "?")
+self.assertRaisesRegexp(ValueError, "bad", parse, "?")
+"""
+after-example = """
+self.assertEqual(result, 42)
+self.assertRaises(ValueError, parse, "?")
+self.assertRaisesRegex(ValueError, "bad", parse, "?")
+"""
+
+# ============================================================================
+# C4 Guideline-Only Passports for Python 3.11..=3.12 (type-wall)
+# ============================================================================
+
+[[entry]]
+id = "asyncio-taskgroup"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `asyncio.TaskGroup` instead of manual `gather()` + cancellation bookkeeping for structured concurrency"
+message = "`async with asyncio.TaskGroup() as tg:` cancels every remaining task when one fails and raises an `ExceptionGroup`; no orphaned tasks"
+requires = ["3.11::lib::asyncio_taskgroup"]
+see-also = ["3.11::lang::pep654_exception_groups"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "unlike `gather()`, a failing task cancels its siblings and the group raises `ExceptionGroup`; use `asyncio.gather(..., return_exceptions=True)` when failures must be independent"
+verified-by = "reading"
+semver = "none"
+keep-when = "tasks must run to completion regardless of each other's failures, or supporting Python < 3.11 without `asyncio.TaskGroup` backports"
+before-example = """
+async def mirror(urls):
+    tasks = [asyncio.create_task(fetch(u)) for u in urls]
+    try:
+        return await asyncio.gather(*tasks)
+    except Exception:
+        for t in tasks:
+            t.cancel()
+        raise
+"""
+after-example = """
+async def mirror(urls):
+    async with asyncio.TaskGroup() as tg:
+        tasks = [tg.create_task(fetch(u)) for u in urls]
+    return [t.result() for t in tasks]
+"""
+
+[[entry]]
+id = "asyncio-timeout"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `async with asyncio.timeout(seconds):` instead of `asyncio.wait_for` for block-scoped timeouts"
+message = "`asyncio.timeout` (Python 3.11) scopes a deadline to a block, can be rescheduled (`reschedule`) and shifted, and converts `TimeoutError` into a cancellation inside the block"
+requires = ["3.11::lib::asyncio_timeout"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "the block is cancelled on expiry (`CancelledError` inside, `TimeoutError` outside); `wait_for` only cancels the single awaited coroutine"
+verified-by = "reading"
+semver = "none"
+keep-when = "only one coroutine is bounded (then `wait_for` is fine), supporting Python < 3.11, or `TimeoutError` semantics differ for callers"
+before-example = """
+async def request(url):
+    return await asyncio.wait_for(fetch(url), timeout=5.0)
+"""
+after-example = """
+async def request(url):
+    async with asyncio.timeout(5.0):
+        return await fetch(url)
+"""
+
+[[entry]]
+id = "asyncio-runner"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `asyncio.Runner` to run several coroutines on one loop from synchronous code"
+message = "`with asyncio.Runner() as runner: runner.run(coro)` keeps one event loop alive across calls, replacing manual `new_event_loop()` bookkeeping"
+requires = ["3.11::lib::asyncio_runner"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "only one coroutine is ever run (`asyncio.run` is simpler) or supporting Python < 3.11"
+before-example = """
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+loop.run_until_complete(setup())
+loop.run_until_complete(work())
+loop.close()
+"""
+after-example = """
+with asyncio.Runner() as runner:
+    runner.run(setup())
+    runner.run(work())
+"""
+
+[[entry]]
+id = "exception-groups"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Raise and catch `ExceptionGroup` with `except*` when several failures must be reported together (PEP 654)"
+message = "`ExceptionGroup` carries multiple exceptions (e.g. from concurrent tasks); `except* ValueError:` handles the matching subset without discarding the rest"
+requires = ["3.11::lang::pep654_exception_groups"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`except*` always raises the remaining group after the handler unless nothing is left; partial handling keeps a group"
+verified-by = "reading"
+semver = "none"
+keep-when = "the first failure should abort the others (use plain `try`) or supporting Python < 3.11 without the `exceptiongroup` backport"
+before-example = """
+errors = []
+for job in jobs:
+    try:
+        run(job)
+    except Exception as exc:
+        errors.append(exc)
+if errors:
+    raise RuntimeError(errors)
+"""
+after-example = """
+errors = []
+for job in jobs:
+    try:
+        run(job)
+    except Exception as exc:
+        errors.append(exc)
+if errors:
+    raise ExceptionGroup("jobs failed", errors)
+"""
+
+[[entry]]
+id = "exception-add-note"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Attach context to exceptions with `exc.add_note(...)` instead of re-raising a new exception with a rewritten message (PEP 678)"
+message = "`BaseException.add_note` (Python 3.11) appends context that is shown in tracebacks without changing the exception type or message"
+requires = ["3.11::lang::pep678_exception_notes"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.11, or the message itself must change for callers that match on it"
+before-example = """
+try:
+    load(path)
+except OSError as exc:
+    raise RuntimeError(f"failed to load {path}: {exc}") from exc
+"""
+after-example = """
+try:
+    load(path)
+except OSError as exc:
+    exc.add_note(f"while loading {path}")
+    raise
+"""
+
+[[entry]]
+id = "enum-strenum"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `enum.StrEnum` instead of `class Foo(str, Enum)` for string enums"
+message = "`StrEnum` (Python 3.11) makes `str(Foo.X)` return the value and `auto()` produce the lower-case member name"
+requires = ["3.11::lib::enum_strenum"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`str(Foo.X)` is `'Foo.X'` for `class Foo(str, Enum)` but `'x'` for `StrEnum`; f-strings changed for mixed-in enums in 3.11 already"
+verified-by = "build"
+semver = "breaking"
+keep-when = "callers rely on the `ClassName.MEMBER` string form, or supporting Python < 3.11"
+ruff-lint = { name = "UP042", relation = "same-fix" }
+before-example = """
+class Color(str, Enum):
+    RED = "red"
+"""
+after-example = """
+from enum import StrEnum
+class Color(StrEnum):
+    RED = "red"
+"""
+
+[[entry]]
+id = "typing-self"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `typing.Self` instead of a `TypeVar` bound to the class for `self` return annotations (PEP 673)"
+message = "`def copy(self) -> Self:` (Python 3.11) is cleaner and safer than `T = TypeVar(\"T\", bound=\"Node\")`"
+requires = ["3.11::lib::typing_self"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "available from `typing` on 3.11+, from `typing_extensions` 4.0+ on older versions"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.11 without `typing_extensions`, or the method returns a *different* instance of a subclass"
+ruff-lint = [
+    { name = "UP040", relation = "risk" },
+    { name = "PYI019", relation = "same-fix" },
+]
+before-example = """
+T = typing.TypeVar("T", bound="Node")
+class Node:
+    def parent(self: T) -> T: ...
+"""
+after-example = """
+from typing import Self
+class Node:
+    def parent(self) -> Self: ...
+"""
+
+[[entry]]
+id = "typing-never"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `typing.Never` for functions that never return; `assert_never` for exhaustiveness checks"
+message = "`typing.Never` (3.11) marks bottom types; `typing.assert_never(x)` makes type checkers verify exhaustive `match` / `Literal` handling"
+requires = ["3.11::lib::typing_never", "3.11::lib::typing_assert_never"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "`NoReturn` is required by an older type checker, or the function genuinely can return in some path"
+before-example = """
+def fail() -> typing.NoReturn:
+    raise SystemExit(1)
+
+def handle(kind: Literal["a", "b"]) -> int:
+    if kind == "a":
+        return 1
+    return 2
+"""
+after-example = """
+from typing import Never, assert_never
+def fail() -> Never:
+    raise SystemExit(1)
+
+def handle(kind: Literal["a", "b"]) -> int:
+    if kind == "a":
+        return 1
+    assert_never(kind)
+"""
+
+[[entry]]
+id = "typing-literal-string"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `typing.LiteralString` to accept only literal strings (defends against injection) (PEP 675)"
+message = "`LiteralString` rejects `str` variables built from user input while accepting literals and f-strings of literals"
+requires = ["3.11::lib::typing_literal_string"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the parameter must accept runtime-built strings, or supporting type checkers without PEP 675 support"
+before-example = """
+def run(sql: str) -> None: ...
+"""
+after-example = """
+from typing import LiteralString
+def run(sql: LiteralString) -> None: ...
+"""
+
+[[entry]]
+id = "typing-typevartuple"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `typing.TypeVarTuple` / `Unpack` for variadic generics instead of `overload` cascades (PEP 646)"
+message = "`Ts = TypeVarTuple(\"Ts\"); def f(*args: Unpack[Ts]) -> tuple[Unpack[Ts]]` types heterogeneous argument tuples"
+requires = ["3.11::lib::typing_typevartuple"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.11 without `typing_extensions`, or the arity is fixed (use a `tuple` type)"
+before-example = """
+@overload
+def pair(a: A) -> tuple[A]: ...
+@overload
+def pair(a: A, b: B) -> tuple[A, B]: ...
+"""
+after-example = """
+from typing import TypeVarTuple, Unpack
+Ts = TypeVarTuple("Ts")
+def pair(*args: Unpack[Ts]) -> tuple[Unpack[Ts]]:
+    return args
+"""
+
+[[entry]]
+id = "typing-dataclass-transform"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Decorate custom class builders (bases, decorators) with `@typing.dataclass_transform()` so type checkers understand the synthesized `__init__` (PEP 681)"
+message = "`dataclass_transform` teaches type checkers that a function or base class adds `__init__` fields exactly like `@dataclass`"
+requires = ["3.11::lib::typing_dataclass_transform"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the synthesized signature differs from what `dataclass_transform(field_specifiers=...)` can express"
+before-example = """
+class ModelBase:
+    def __init__(self, **fields): ...
+"""
+after-example = """
+from typing import dataclass_transform
+@dataclass_transform(field_specifiers=(field,))
+class ModelBase:
+    def __init__(self, **fields): ...
+"""
+
+[[entry]]
+id = "typing-required-notrequired"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.11"
+summary = "Mark optional `TypedDict` keys with `NotRequired` instead of `total=False` on the whole class (PEP 655)"
+message = "`NotRequired[str]` makes a single key optional while keeping the rest required; `Required` does the inverse inside `total=False`"
+requires = ["3.11::lib::typing_required_not_required"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "every key is optional (`total=False` is simpler), or supporting Python < 3.11 without `typing_extensions`"
+before-example = """
+class Payload(TypedDict, total=False):
+    name: str
+    email: str
+"""
+after-example = """
+from typing import NotRequired, TypedDict
+class Payload(TypedDict):
+    name: str
+    email: NotRequired[str]
+"""
+
+[[entry]]
+id = "asyncio-barrier"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `asyncio.Barrier` to wait for a fixed number of coroutines before proceeding together"
+message = "`asyncio.Barrier(parties)` (Python 3.11) releases all waiters once the last one arrives; replaces hand-rolled `Event` counters"
+requires = ["3.11::lib::asyncio_barrier"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.11 or the number of participants is dynamic"
+before-example = """
+ready = asyncio.Event()
+count = 0
+async def worker():
+    global count
+    count += 1
+    if count == 3:
+        ready.set()
+    await ready.wait()
+"""
+after-example = """
+gate = asyncio.Barrier(3)
+async def worker():
+    async with gate:
+        ...
+"""
+
+[[entry]]
+id = "operator-call"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.11"
+summary = "Use `operator.call(obj, *args)` to call a callable held in a data structure instead of lambdas"
+message = "`operator.call` (Python 3.11) replaces `lambda f, *a: f(*a)` when mapping / filtering over callables"
+requires = ["3.11::lib::operator_call"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.11 or the callable needs keyword forwarding with custom logic"
+before-example = """
+results = map(lambda handler: handler(event), handlers)
+"""
+after-example = """
+from operator import call
+results = [call(handler, event) for handler in handlers]
+"""
+
+# ============================================================================
+# C4 Guideline-Only Passports unlocked by Python 3.12
+# ============================================================================
+
+[[entry]]
+id = "pep695-type-params"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.12"
+summary = "Declare generic functions and classes inline with PEP 695 syntax: `def first[T](items: list[T]) -> T`, `class Box[T]:`"
+message = "PEP 695 (Python 3.12) scopes type parameters to the declaration, infers variance, and removes the `TypeVar` boilerplate at module level"
+requires = ["3.12::lang::pep695_type_params"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "type parameters are only visible inside the declaration; module-level `TypeVar`s shared across functions must stay"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.12, or the same `TypeVar` is shared between several functions / classes"
+ruff-lint = [
+    { name = "UP046", relation = "same-fix" },
+    { name = "UP047", relation = "same-fix" },
+]
+before-example = """
+from typing import TypeVar
+T = TypeVar("T")
+def first(items: list[T]) -> T:
+    return items[0]
+"""
+after-example = """
+def first[T](items: list[T]) -> T:
+    return items[0]
+"""
+
+[[entry]]
+id = "type-statement"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.12"
+summary = "Use the `type` statement for type aliases: `type Vector = list[float]` (PEP 695); supersedes `typing.TypeAlias`"
+message = "`type X = ...` (Python 3.12) is lazily evaluated and creates a `TypeAliasType`, so forward references inside aliases just work"
+requires = ["3.12::lang::pep695_type_params"]
+supersedes = ["typing-type-alias"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`type` aliases are not assignable at runtime and are lazily evaluated; code that introspects `X.__args__` eagerly must use `typing.TypeAliasType` explicitly"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.12, or the alias must be a plain runtime object (e.g. for `pydantic` field types on older versions)"
+ruff-lint = { name = "UP040", relation = "same-fix" }
+before-example = """
+from typing import TypeAlias
+Vector: TypeAlias = list[float]
+"""
+after-example = """
+type Vector = list[float]
+"""
+
+[[entry]]
+id = "f-strings-pep701"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.12"
+summary = "Rely on PEP 701 f-strings: nest the same quotes, use backslashes, and spread interpolations over several lines instead of precomputing temporaries"
+message = "PEP 701 (Python 3.12) made f-strings a formal grammar part: `f\"{d[\"key\"]}\"`, `f\"{x!r}\\n\"`, and multi-line `{...}` are all valid"
+requires = ["3.12::lang::pep701_fstrings"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the code must run on Python < 3.12"
+before-example = """
+key = "name"
+greeting = "Hello, " + user[key] + "!"
+path = rf"{base}\\{name}"
+"""
+after-example = """
+greeting = f"Hello, {user['name']}!"
+path = rf"{base}\\{name}"
+"""
+
+[[entry]]
+id = "itertools-batched"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.12"
+summary = "Use `itertools.batched(xs, n)` instead of `zip(*[iter(xs)] * n)` or slicing loops"
+message = "`itertools.batched` (Python 3.12) yields tuples of up to `n` items; the last batch may be shorter (`strict=True` on 3.13 raises instead)"
+requires = ["3.12::lib::itertools_batched"]
+see-also = ["3.13::lib::itertools_batched_strict"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "batches are tuples (not lists) and the last one may be short; `strict=True` (3.13) raises `ValueError` for a short batch"
+verified-by = "reading"
+semver = "none"
+keep-when = "batches must be lists, must all be full, or supporting Python < 3.12"
+before-example = """
+chunks = [items[i:i + 8] for i in range(0, len(items), 8)]
+"""
+after-example = """
+from itertools import batched
+chunks = list(batched(items, 8))
+"""
+
+[[entry]]
+id = "pathlib-walk"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.12"
+summary = "Use `Path.walk()` instead of `os.walk()` to stay in `pathlib`"
+message = "`Path.walk()` (Python 3.12) yields `(dirpath, dirnames, filenames)` of `Path` objects with `top_down`, `on_error`, and `follow_symlinks` options"
+requires = ["3.12::lib::pathlib_walk"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.12 or the strings from `os.walk` are required by a C API"
+before-example = """
+for root, dirs, files in os.walk(base):
+    for name in files:
+        yield Path(root) / name
+"""
+after-example = """
+for root, dirs, files in base.walk():
+    for path in files:
+        yield path
+"""
+
+[[entry]]
+id = "sys-monitoring"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.12"
+summary = "Use `sys.monitoring` (PEP 669) instead of `sys.settrace` / `setprofile` for coverage, profilers, and debuggers"
+message = "`sys.monitoring` (Python 3.12) is a low-overhead instrumentation API with tool IDs and event subscriptions; `settrace` disables the specializing interpreter"
+requires = ["3.12::lib::sys_monitoring"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "events are per-tool and callbacks receive minimal arguments; tools must cooperate on the 5 tool IDs"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.12, or relying on frame objects in the trace callback"
+before-example = """
+def tracer(frame, event, arg):
+    coverage.mark(frame.f_code.co_filename, frame.f_lineno)
+    return tracer
+sys.settrace(tracer)
+"""
+after-example = """
+def on_line(code, line_number):
+    coverage.mark(code.co_filename, line_number)
+sys.monitoring.register_callback(TOOL_ID, sys.monitoring.events.LINE, on_line)
+sys.monitoring.set_events(TOOL_ID, sys.monitoring.events.LINE)
+"""
+
+[[entry]]
+id = "typing-override"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.12"
+summary = "Mark methods that override a base class with `@typing.override` (PEP 698)"
+message = "`@override` (Python 3.12) makes type checkers flag methods that look like overrides but do not actually override anything"
+requires = ["3.12::lib::typing_override"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "available from `typing_extensions` 4.4+ on older interpreters"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.12 without `typing_extensions`"
+ruff-lint = { name = "UP048", relation = "risk" }
+before-example = """
+class Repo(BaseRepo):
+    def save(self, item): ...
+"""
+after-example = """
+from typing import override
+class Repo(BaseRepo):
+    @override
+    def save(self, item): ...
+"""
+
+[[entry]]
+id = "collections-abc-buffer"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.12"
+summary = "Use `collections.abc.Buffer` for readable buffer parameters instead of `bytes | bytearray | memoryview` or `ByteString` (PEP 688)"
+message = "`Buffer` (Python 3.12) accepts `bytes`, `bytearray`, `memoryview`, `array.array`, and `numpy` arrays without copies for C-level consumers"
+requires = ["3.12::lib::collections_abc_buffer"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`Buffer` only promises read access through the buffer protocol; pure-Python attribute access (`.decode`) is not available"
+verified-by = "reading"
+semver = "none"
+keep-when = "the function needs `str` methods on the argument, or supporting Python < 3.12"
+before-example = """
+def consume(data: bytes | bytearray | memoryview) -> None: ...
+"""
+after-example = """
+from collections.abc import Buffer
+def consume(data: Buffer) -> None: ...
+"""
+
+[[entry]]
+id = "sqlite3-autocommit"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.12"
+summary = "Use `sqlite3.connect(..., autocommit=...)` instead of `isolation_level=None` plus manual `BEGIN` for transaction control"
+message = "the `autocommit` attribute (Python 3.12) follows PEP 249 semantics (`False` = implicit transactions, `True` = autocommit, `LEGACY_TRANSACTION_CONTROL` = old behavior)"
+requires = ["3.12::lib::sqlite3_autocommit"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`LEGACY_TRANSACTION_CONTROL` keeps the old `isolation_level` semantics; audit `commit()` / `rollback()` call sites when switching"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.12 or the connection is shared with code that sets `isolation_level`"
+before-example = """
+conn = sqlite3.connect(path, isolation_level=None)
+conn.execute("BEGIN")
+"""
+after-example = """
+conn = sqlite3.connect(path, autocommit=False)
+"""
+
+[[entry]]
+id = "asyncio-eager-task-factory"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.12"
+summary = "Pass `loop_factory`/`eager_task_factory` to start tasks immediately when no suspension is needed"
+message = "`asyncio.eager_task_factory` (Python 3.12) begins executing a task synchronously until its first `await`, removing event-loop latency for short coroutines"
+requires = ["3.12::lib::asyncio_eager_task_factory"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "eager tasks observe side effects at `create_task` time; instrumentation that hooks the loop may miss them"
+verified-by = "reading"
+semver = "none"
+keep-when = "tasks must start only after the current callback returns, or supporting Python < 3.12"
+before-example = """
+loop = asyncio.new_event_loop()
+"""
+after-example = """
+loop = asyncio.new_event_loop()
+loop.set_task_factory(asyncio.eager_task_factory)
+"""
+
+[[entry]]
+id = "pep696-type-var-defaults"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.13"
+summary = "Give type parameters defaults with PEP 696: `T = TypeVar(\"T\", default=int)` / `def f[T = int]()`"
+message = "type parameter defaults (Python 3.13 runtime, PEP 696) let callers omit type arguments that are rarely changed"
+requires = ["3.13::lang::pep696_type_var_defaults"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.13 or type checkers without PEP 696 support"
+before-example = """
+T = typing.TypeVar("T")
+def parse(text: str, typ: type[T]) -> T: ...
+"""
+after-example = """
+def parse[T = int](text: str, typ: type[T] = int) -> T: ...
+"""

@@ -1,0 +1,6 @@
+import inspect
+
+if inspect.iscoroutinefunction(handler):
+    ...
+if inspect.iscoroutinefunction(handler):
+    ...

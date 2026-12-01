@@ -1,0 +1,2 @@
+# Exclude intentional legacy fixtures used by the rule fixtures and the benchmark suite.
+exclude = ["src/python_modernize/catalog/fixtures/**", "benchmarks/**"]

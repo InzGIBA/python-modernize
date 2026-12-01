@@ -1,0 +1,122 @@
+# Structural pyproject.toml modernization rules, evaluated over lossless key spans
+# (`python_modernize.engine.manifest_rules`).  `since` is the Python floor a package must declare;
+# packaging-ecosystem changes cite the `ecosystem` inventory axis (PEP 621 / 639 / 735 / 517).
+
+[[rule]]
+id = "pyproject-requires-python"
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "requires_python_missing"
+summary = "Declare `requires-python` in `[project]` so pip, uv, Ruff, and modernization tools know the supported floor"
+explanation = "Without `requires-python`, resolvers may pick the project for unsupported interpreters, Ruff cannot infer `target-version`, and version-accurate linters fall back to unreliable assumptions. PEP 621 made it the canonical place for the Python floor."
+keep-when = "the package is never published and the floor is enforced elsewhere (tox / nox)"
+check-message = "pick the lowest Python version the project actually supports; every modernization rule is gated on it"
+verified-by = "reading"
+requires = ["3.8::note::ecosystem::pep621", "3.8::note::ecosystem::ruff_target_version"]
+
+[[rule]]
+id = "pyproject-classifiers-eol"
+since = "3.8"
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+detector = "classifiers_eol"
+summary = "Remove `Programming Language :: Python :: 3.X` classifiers for end-of-life interpreters"
+explanation = "Python 3.5–3.8 are end-of-life; advertising them misleads users and installers. Keep classifiers in sync with `requires-python`."
+keep-when = "the package genuinely still supports an EOL interpreter"
+requires = ["3.8::note::ecosystem::pep621"]
+
+[[rule]]
+id = "pyproject-tool-target-mismatch"
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "tool_target_mismatch"
+summary = "Align `[tool.ruff] target-version` / `[tool.black] target-version` / mypy `python_version` with `requires-python`"
+explanation = "A tool target below the declared floor makes the tool accept syntax the project can run anyway (and hides modernization suggestions); above it makes the tool reject supported code. Ruff infers the floor from `requires-python` when `target-version` is absent."
+keep-when = "the tool deliberately targets a different version (e.g. mypy checking an older interpreter)"
+check-message = "verify the tool should target the declared floor; raise it deliberately for stricter checks"
+requires = ["3.8::note::ecosystem::ruff_target_version"]
+
+[[rule]]
+id = "pyproject-license-spdx"
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "license_spdx"
+summary = "Replace `license = { text = \"MIT\" }` with a PEP 639 SPDX string expression: `license = \"MIT\"`"
+explanation = "Metadata 2.4 / PEP 639 replaced the license table with a validated SPDX expression and a separate `license-files` array (setuptools >= 77, pip >= 25.1). Tooling can then compare licenses without parsing free text."
+keep-when = "the build backend is older than setuptools 77 / does not support Metadata 2.4"
+check-message = "verify the identifier is a valid SPDX license expression (the fix is machine-applicable only for recognized identifiers)"
+requires = ["3.8::note::ecosystem::pep639"]
+
+[[rule]]
+id = "pyproject-drop-wheel-requirement"
+since = "3.8"
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+detector = "drop_wheel_build_requirement"
+summary = "Drop `\"wheel\"` from `[build-system] requires` when the backend is `setuptools.build_meta`"
+explanation = "Since setuptools 70.1 (2024) the build backend vendors its own wheel writer; listing `wheel` only slows down isolated builds and can pin an outdated copy."
+keep-when = "builds must work with setuptools < 70.1"
+requires = ["3.8::note::ecosystem::pep517_518"]
+
+[[rule]]
+id = "pyproject-legacy-build-backend"
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "legacy_build_backend"
+summary = "Use `build-backend = \"setuptools.build_meta\"` instead of the legacy `setuptools.build_meta:__legacy__`"
+explanation = "The `__legacy__` backend exists only to keep `setup.py`-driven builds alive; the default backend reads PEP 621 `[project]` metadata and is required for PEP 639 license expressions."
+keep-when = "the project still relies on `setup.py` for dynamic metadata"
+check-message = "move `setup.py` metadata into `[project]`; `__legacy__` is only for projects that still rely on `setup.py`"
+requires = ["3.8::note::ecosystem::setuptools_build_meta"]
+
+[[rule]]
+id = "pyproject-dependency-groups"
+since = "3.8"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "dependency_groups"
+summary = "Move development-only extras (`dev`, `test`, `docs`) to PEP 735 `[dependency-groups]`"
+explanation = "Optional dependencies are published in the package metadata and are installable by users; PEP 735 dependency groups (pip >= 25.1, uv, Poetry 2) keep development tooling out of the published metadata and compose across a monorepo."
+keep-when = "the extra is meant for users (`[project.optional-dependencies] postgres`) or the toolchain cannot read dependency groups yet"
+requires = ["3.8::note::ecosystem::pep735"]
+
+[[rule]]
+id = "pyproject-uv-dev-dependencies"
+since = "3.8"
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+detector = "uv_dev_dependencies"
+summary = "Replace `[tool.uv.dev-dependencies]` with PEP 735 `[dependency-groups]`"
+explanation = "uv deprecated `tool.uv.dev-dependencies` in favor of the standard `[dependency-groups]` table (uv 0.4.27); the legacy table is ignored by pip and other tools."
+keep-when = "uv is pinned below 0.4.27"
+requires = ["3.8::note::ecosystem::uv_dev_dependencies", "3.8::note::ecosystem::pep735"]

@@ -1,0 +1,1177 @@
+# Open Knowledge Catalog: Python 3.13..=3.15
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/python_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+
+# ============================================================================
+# Executable rules unlocked by Python 3.13
+# ============================================================================
+
+[[entry]]
+id = "py313-removed-modules"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.13"
+summary = "Do not import the 19 modules removed by PEP 594 in Python 3.13: `cgi`, `cgitb`, `crypt`, `imghdr`, `mailcap`, `nis`, `nntplib`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`, `aifc`, `audioop`, `chunk`, `lib2to3`, `msilib`, `ossaudiodev`"
+message = "the module was removed in Python 3.13 (PEP 594 dead batteries); use the documented PyPI or standard-library successor"
+requires = ["3.13::removed::pep594_dead_batteries_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the package still supports Python < 3.13 and the import is guarded with `sys.version_info` / `try` / `except ImportError`"
+before-example = """
+import cgi
+import telnetlib
+from pipes import quote
+"""
+after-example = """
+from urllib.parse import parse_qsl  # cgi.parse / cgi.FieldStorage for query strings
+import telnetlib3  # PyPI
+from shlex import quote  # pipes.quote
+"""
+
+[[entry]]
+id = "py313-removed-api"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.13"
+summary = "Do not use APIs removed in Python 3.13: `locale.resetlocale`, `re.template`, `configparser.LegacyInterpolation`, `unittest.makeSuite` / `findTestCases`, `webbrowser.MacOSX`, ..."
+message = "the API was removed from the standard library in 3.13; use the documented replacement"
+requires = [
+    "3.13::removed::locale_resetlocale_removed",
+    "3.13::removed::unittest_find_test_cases_removed",
+    "3.13::removed::typing_io_re_removed",
+]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the usage is guarded for Python < 3.13"
+before-example = """
+suite = unittest.makeSuite(MyTest)
+locale.resetlocale()
+"""
+after-example = """
+suite = unittest.TestLoader().loadTestsFromTestCase(MyTest)
+locale.setlocale(locale.LC_ALL, "")
+"""
+
+[[entry]]
+id = "typing-io-re"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "3.13"
+summary = "Import `IO` / `TextIO` / `BinaryIO` from `typing` and `Match` / `Pattern` from `re` instead of the removed `typing.io` / `typing.re` namespaces"
+message = "`typing.io` and `typing.re` were deprecated in 3.12 and removed in 3.13; the names live in `typing` and `re`"
+requires = ["3.13::removed::typing_io_re_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.13 (the namespaces still exist there)"
+ruff-lint = { name = "UP035", relation = "same-fix" }
+before-example = """
+from typing.io import TextIO
+from typing.re import Pattern
+"""
+after-example = """
+from typing import TextIO
+from re import Pattern
+"""
+
+[[entry]]
+id = "mimetypes-guess-file-type"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.13"
+summary = "Use `mimetypes.guess_file_type(path)` instead of `mimetypes.guess_type(path)[0]`"
+message = "`mimetypes.guess_file_type` (Python 3.13) returns just the type; passing a path to `guess_type` is soft-deprecated"
+requires = ["3.13::lib::mimetypes_guess_file_type"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the encoding (second tuple element) is also needed, or supporting Python < 3.13"
+before-example = """
+kind = mimetypes.guess_type(name)[0]
+"""
+after-example = """
+kind = mimetypes.guess_file_type(name)
+"""
+
+# ============================================================================
+# Executable rules unlocked by Python 3.14
+# ============================================================================
+
+[[entry]]
+id = "py314-removed-api"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.14"
+summary = "Do not use APIs removed in Python 3.14: `ast.Num` / `ast.Str` / `ast.NameConstant`, `pkgutil.get_loader`, `importlib.abc.ResourceReader`, `pty.master_open`, `sqlite3.version`, `urllib.parse.Quoter`, ..."
+message = "the API was removed from the standard library in 3.14; use the documented replacement"
+requires = [
+    "3.14::removed::ast_legacy_nodes_removed",
+    "3.14::removed::pkgutil_get_loader_removed",
+    "3.14::removed::importlib_abc_resources_moved",
+    "3.14::removed::pty_sqlite3_urllib_removed",
+]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the usage is guarded for Python < 3.14"
+before-example = """
+for node in ast.walk(tree):
+    if isinstance(node, ast.Str):
+        print(node.s)
+loader = pkgutil.get_loader("pkg")
+"""
+after-example = """
+for node in ast.walk(tree):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        print(node.value)
+loader = importlib.util.find_spec("pkg").loader
+"""
+
+[[entry]]
+id = "asyncio-iscoroutinefunction"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.14"
+summary = "Use `inspect.iscoroutinefunction` instead of the deprecated `asyncio.iscoroutinefunction`"
+message = "`asyncio.iscoroutinefunction` is deprecated since Python 3.14 (removed in 3.16); `inspect.iscoroutinefunction` handles functions, methods, and partials"
+requires = ["3.14::removed::asyncio_iscoroutinefunction_deprecated"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.14 where the asyncio variant unwraps `functools.partial` differently — `inspect.iscoroutinefunction` also unwraps partials since 3.8"
+ruff-lint = { name = "UP035", relation = "risk" }
+before-example = """
+if asyncio.iscoroutinefunction(handler):
+    await handler()
+"""
+after-example = """
+import inspect
+if inspect.iscoroutinefunction(handler):
+    await handler()
+"""
+
+[[entry]]
+id = "heapq-max-private"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.14"
+summary = "Use public `heapq.heapify_max` / `heappush_max` / `heappop_max` / `heapreplace_max` / `heappushpop_max` instead of the private `_`-prefixed names"
+message = "the max-heap helpers became public API in Python 3.14; the `_heapify_max`-style private aliases are gone"
+requires = ["3.14::lib::heapq_max_public"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.14 (only the private names exist there)"
+before-example = """
+heapq._heapify_max(scores)
+top = heapq._heappop_max(scores)
+"""
+after-example = """
+heapq.heapify_max(scores)
+top = heapq.heappop_max(scores)
+"""
+
+[[entry]]
+id = "unittest-assert-startswith"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.14"
+summary = "Use `self.assertStartsWith(x, y)` / `assertEndsWith` instead of `self.assertTrue(x.startswith(y))`"
+message = "`assertStartsWith` / `assertEndsWith` / `assertNotStartsWith` / `assertNotEndsWith` (Python 3.14) give better failure messages than `assertTrue`"
+requires = ["3.14::lib::unittest_new_asserts"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.14"
+ruff-lint = { name = "PT009", relation = "risk" }
+before-example = """
+self.assertTrue(name.startswith("v"))
+self.assertFalse(name.endswith("-dev"))
+"""
+after-example = """
+self.assertStartsWith(name, "v")
+self.assertNotEndsWith(name, "-dev")
+"""
+
+[[entry]]
+id = "pep765-finally-control-flow"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "3.14"
+summary = "Do not `return` / `break` / `continue` out of a `finally` block (PEP 765: `SyntaxWarning` in 3.14, `SyntaxError` later)"
+message = "control flow that leaves `finally` discards an in-flight exception or return value; Python 3.14 emits a `SyntaxWarning` (PEP 765) and a future release makes it an error"
+requires = ["3.14::lang::pep765_finally_control_flow"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "moving the statement out of `finally` preserves the exception / return value it would otherwise discard — verify that is the intended behaviour"
+verified-by = "reading"
+semver = "none"
+keep-when = "never — the construct is being removed from the language; restructure the control flow"
+before-example = """
+def send():
+    try:
+        return deliver()
+    finally:
+        return None
+"""
+after-example = """
+def send():
+    result = deliver()
+    return result
+"""
+
+[[entry]]
+id = "functools-partial-method"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "3.14"
+summary = "Wrap class-level `functools.partial(...)` attributes in `staticmethod(...)` — since 3.14 they are method descriptors that bind `self`"
+message = "since Python 3.14 `functools.partial` behaves like a method when stored on a class: `self` is passed as the first argument; `staticmethod(partial(...))` keeps the old behaviour"
+requires = ["3.14::note::functools_partial_descriptor"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "keep the bare `partial` if the method should receive `self` (that is the new, intended behaviour for callables stored on classes)"
+verified-by = "build"
+semver = "none"
+keep-when = "passing `self` is intended, or supporting Python < 3.13 only"
+before-example = """
+class Handler:
+    on_event = functools.partial(handle, "event")
+"""
+after-example = """
+class Handler:
+    on_event = staticmethod(functools.partial(handle, "event"))
+"""
+
+[[entry]]
+id = "pep758-except-without-parens"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.14"
+summary = "Drop the parentheses in `except (ValueError, TypeError):` -> `except ValueError, TypeError:` (PEP 758)"
+message = "PEP 758 (Python 3.14) allows `except A, B:` without parentheses when there is no `as` clause"
+requires = ["3.14::lang::pep758_except_without_parens"]
+confidence = "exact"
+status = "stable"
+default = "off"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "supporting Python < 3.14, or team style prefers the parenthesized tuple for consistency with `except (A, B) as e:`"
+before-example = """
+try:
+    value = int(raw)
+except (ValueError, TypeError):
+    value = 0
+"""
+after-example = """
+try:
+    value = int(raw)
+except ValueError, TypeError:
+    value = 0
+"""
+
+# ============================================================================
+# Executable rules unlocked by Python 3.15
+# ============================================================================
+
+[[entry]]
+id = "py315-removed-api"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "3.15"
+summary = "Do not use APIs removed in Python 3.15: `ctypes.SetPointerType`, `glob.glob0` / `glob1`, `http.server.CGIHTTPRequestHandler`, `importlib.abc.Loader.load_module`, `pathlib.PurePath.is_reserved`, `platform.java_ver`, `wave` mark methods, ..."
+message = "the API was removed from the standard library in 3.15; use the documented replacement"
+requires = [
+    "3.15::removed::glob0_glob1_removed",
+    "3.15::removed::ctypes_setpointertype_removed",
+    "3.15::removed::http_cgi_handler_removed",
+    "3.15::removed::importlib_load_module_removed",
+    "3.15::removed::pathlib_is_reserved_removed",
+    "3.15::removed::platform_java_ver_removed",
+    "3.15::removed::wave_mark_api_removed",
+]
+confidence = "exact"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the usage is guarded for Python < 3.15"
+before-example = """
+if path.is_reserved():
+    continue
+files = glob.glob1(directory, "*.txt")
+"""
+after-example = """
+import os.path
+if os.path.isreserved(path):
+    continue
+files = glob.glob("*.txt", root_dir=directory)
+"""
+
+# ============================================================================
+# C4 Guideline-Only Passports for Python 3.13..=3.15 (type-wall)
+# ============================================================================
+
+[[entry]]
+id = "warnings-deprecated"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `@warnings.deprecated(\"...\")` (PEP 702) instead of hand-rolled deprecation decorators or `PendingDeprecationWarning` plumbing"
+message = "`warnings.deprecated` (Python 3.13) emits a `DeprecationWarning` at call time *and* is understood by type checkers and IDEs (`typing_extensions.deprecated` on older versions)"
+requires = ["3.13::lib::warnings_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "the warning is raised at call time; wrap in `functools.wraps` if custom logic is still needed; for attributes use `warnings.deprecated` on properties"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.13 without `typing_extensions`, or the deprecation needs runtime removal dates / custom categories not expressible"
+before-example = """
+def deprecated(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        warnings.warn(f"{func.__name__} is deprecated", DeprecationWarning, stacklevel=2)
+        return func(*args, **kwargs)
+    return wrapper
+"""
+after-example = """
+import warnings
+@warnings.deprecated("use fetch_all() instead")
+def fetch_all(): ...
+"""
+
+[[entry]]
+id = "typing-readonly"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.13"
+summary = "Mark immutable `TypedDict` keys with `typing.ReadOnly` (PEP 705)"
+message = "`ReadOnly[T]` (Python 3.13) lets type checkers reject writes to keys of a `TypedDict` that should not change"
+requires = ["3.13::lib::typing_readonly"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.13 without `typing_extensions` 4.9+, or every key is mutable"
+before-example = """
+class User(TypedDict):
+    id: int
+    name: str
+"""
+after-example = """
+from typing import ReadOnly, TypedDict
+class User(TypedDict):
+    id: ReadOnly[int]
+    name: str
+"""
+
+[[entry]]
+id = "typing-typeis"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `typing.TypeIs` for narrowing type guards (PEP 742) instead of `TypeGuard`"
+message = "`TypeIs` (Python 3.13) narrows in *both* branches (`if` / `else`) and supports inheritance, while `TypeGuard` only narrows the positive branch"
+requires = ["3.13::lib::typing_typeis"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "the guard is not a true subtype check (e.g. checks only part of the value) — keep `TypeGuard`"
+before-example = """
+def is_user(obj: object) -> TypeGuard[User]:
+    return isinstance(obj, dict) and "id" in obj
+"""
+after-example = """
+from typing import TypeIs
+def is_user(obj: object) -> TypeIs[User]:
+    return isinstance(obj, User)
+"""
+
+[[entry]]
+id = "copy-replace"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `copy.replace(obj, **changes)` for immutable updates of dataclasses, named tuples, datetimes, and any `__replace__` aware type"
+message = "`copy.replace` (Python 3.13) generalizes `dataclasses.replace` to every type implementing `__replace__` (namedtuples, `datetime`, `Path` parts, `inspect.Signature`, ...)"
+requires = ["3.13::lib::copy_replace"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "types without `__replace__` raise `TypeError`; implement `__replace__` on your own immutable classes"
+verified-by = "build"
+semver = "none"
+keep-when = "supporting Python < 3.13, or the type has no `__replace__` protocol"
+before-example = """
+updated = dataclasses.replace(config, retries=5)
+moved = dt.replace(year=2030)
+"""
+after-example = """
+import copy
+updated = copy.replace(config, retries=5)
+moved = copy.replace(dt, year=2030)
+"""
+
+[[entry]]
+id = "os-process-cpu-count"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `os.process_cpu_count()` instead of `os.cpu_count()` / `multiprocessing.cpu_count()` for worker-pool sizing"
+message = "`os.process_cpu_count` (Python 3.13) honors CPU affinity and cgroup quotas, so pools no longer oversubscribe containers"
+requires = ["3.13::lib::os_process_cpu_count"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "respects `-X cpu_count` / `PYTHON_CPU_COUNT`; returns `None` when undeterminable like `cpu_count()`"
+verified-by = "reading"
+semver = "none"
+keep-when = "the physical core count is genuinely needed (e.g. licensing), or supporting Python < 3.13"
+before-example = """
+workers = os.cpu_count() or 4
+"""
+after-example = """
+workers = os.process_cpu_count() or 4
+"""
+
+[[entry]]
+id = "glob-translate"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `glob.translate(pattern)` to turn a shell glob into a compiled regex instead of hand-rolled conversions"
+message = "`glob.translate` (Python 3.13) produces an `re.Pattern` with the exact semantics `glob` uses (`include_hidden`, `recursive`, `seps`)"
+requires = ["3.13::lib::glob_translate"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.13, or `fnmatch.translate` is sufficient (it ignores path separators)"
+before-example = """
+rx = re.compile(fnmatch.translate(pattern))  # treats "/" like any other character
+"""
+after-example = """
+import glob
+rx = glob.translate(pattern, recursive=True, include_hidden=True)
+"""
+
+[[entry]]
+id = "pathlib-from-uri"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `Path.from_uri(url)` / `PurePath.full_match(pattern)` instead of manual `file:` URL parsing and ad-hoc `**` matchers"
+message = "`Path.from_uri` (3.13) parses `file:` URLs; `PurePath.full_match` (3.13) matches patterns with `**` unlike `match`"
+requires = ["3.13::lib::pathlib_from_uri"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.13"
+before-example = """
+path = Path(urllib.request.url2pathname(url.removeprefix("file://")))
+"""
+after-example = """
+path = Path.from_uri(url)
+"""
+
+[[entry]]
+id = "base64-z85"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `base64.z85encode` / `z85decode` (ZeroMQ Z85) instead of third-party implementations"
+message = "Z85 encoding joined `base64` in Python 3.13"
+requires = ["3.13::lib::base64_z85"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.13"
+before-example = """
+import zmq.utils.z85
+encoded = zmq.utils.z85.encode(key)
+"""
+after-example = """
+import base64
+encoded = base64.z85encode(key)
+"""
+
+[[entry]]
+id = "argparse-deprecated"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.13"
+summary = "Pass `deprecated=True` to `add_argument` / `add_parser` instead of hand-rolled deprecation warnings for CLI options"
+message = "argparse renders a `deprecated:` warning in help and emits a `DeprecationWarning` when the option is used (Python 3.13); `{deprecated}` can be used in help strings"
+requires = ["3.13::lib::argparse_deprecated_arg"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.13, or the deprecation needs custom behaviour beyond a warning"
+before-example = """
+parser.add_argument("--old-flag", action="store_true", help="legacy")
+...
+if args.old_flag:
+    warnings.warn("--old-flag is deprecated", DeprecationWarning)
+"""
+after-example = """
+parser.add_argument("--old-flag", action="store_true", help="legacy", deprecated=True)
+"""
+
+[[entry]]
+id = "asyncio-queue-shutdown"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.13"
+summary = "Use `Queue.shutdown()` / `queue.Queue.shutdown()` instead of sentinel poison pills to stop workers"
+message = "`shutdown()` (Python 3.13) makes pending and future `get()` calls raise `QueueShutDown` / `queue.ShutDown`, replacing `None`-sentinel protocols"
+requires = ["3.13::lib::asyncio_queue_shutdown", "3.13::lib::queue_shutdown"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "producers must handle the `ShutDown` exception from `put()` after shutdown; `shutdown(immediate=True)` (asyncio) discards queued items"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.13, or multiple consumers must drain the queue before stopping (sentinel per worker)"
+before-example = """
+SENTINEL = object()
+for _ in workers:
+    queue.put(SENTINEL)
+while (item := queue.get()) is not SENTINEL:
+    handle(item)
+"""
+after-example = """
+queue.shutdown()
+try:
+    while True:
+        handle(queue.get_nowait())
+except queue.ShutDown:
+    pass
+"""
+
+[[entry]]
+id = "frame-locals"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.13"
+summary = "Rely on PEP 667 semantics: `frame.f_locals` is a live write-through proxy and `locals()` in functions returns a snapshot"
+message = "since Python 3.13 debuggers can assign `frame.f_locals[\"x\"]`, while `exec(\"x = 1\")` inside functions is no longer visible through `locals()`"
+requires = ["3.13::lang::pep667_frame_locals"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "class and module scopes keep returning the real namespace; only optimized (function) scopes are affected"
+verified-by = "reading"
+semver = "none"
+keep-when = "code relies on `exec` writing into function locals (pass an explicit namespace instead)"
+before-example = """
+exec("result = compute()", globals(), locals())
+return locals()["result"]
+"""
+after-example = """
+namespace = {}
+exec("result = compute()", globals(), namespace)
+return namespace["result"]
+"""
+
+[[entry]]
+id = "free-threading"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.13"
+summary = "Prepare for the free-threaded build: guard `sys._is_gil_enabled()`, avoid relying on the GIL for shared-state invariants"
+message = "the free-threaded (no-GIL) build is experimental in 3.13, officially supported (phase II) in 3.14, and no longer marked experimental in 3.15; use locks or atomics for shared state"
+requires = ["3.13::note::free_threading_experimental"]
+see-also = ["3.15::note::free_threading_official"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "C extensions must declare `Py_mod_gil = Py_MOD_GIL_NOT_USED`; pure-Python code needs locks where it relied on the GIL"
+verified-by = "reading"
+semver = "none"
+keep-when = "the deployment interpreter is always GIL-enabled"
+before-example = """
+counter = 0
+def worker():
+    global counter
+    counter += 1  # relied on the GIL
+"""
+after-example = """
+import threading
+lock = threading.Lock()
+counter = 0
+def worker():
+    global counter
+    with lock:
+        counter += 1
+"""
+
+[[entry]]
+id = "deferred-annotations"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.14"
+summary = "PEP 649/749: annotations are evaluated lazily — drop `from __future__ import annotations`-only workarounds and use `annotationlib.get_annotations(obj)` for introspection"
+message = "since Python 3.14 `__annotate__` computes annotations on demand, unquoted forward references work, and `annotationlib.get_annotations(obj, format=...)` replaces reading `__annotations__` directly"
+requires = ["3.14::lang::pep649_deferred_annotations", "3.14::lib::annotationlib"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "accessing `__annotations__` can run arbitrary code even with `format=STRING`; class annotations are no longer reachable through instances; libraries calling `typing.get_type_hints` still evaluate"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.14, or runtime consumers (pydantic, dataclasses, FastAPI) need eager evaluation and must keep `get_type_hints`"
+before-example = """
+from __future__ import annotations
+def build(spec: "Spec | None" = None) -> "Builder": ...
+"""
+after-example = """
+def build(spec: Spec | None = None) -> Builder: ...
+"""
+
+[[entry]]
+id = "t-strings"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.14"
+summary = "Use template strings `t\"...\"` (PEP 750) for safe, context-aware templating (SQL, HTML, shell) instead of f-string concatenation and manual escaping"
+message = "`t\"...\"` (Python 3.14) produces a `string.templatelib.Template` with `.strings` and `.interpolations`, letting a processor quote or escape every interpolation"
+requires = ["3.14::lang::pep750_t_strings"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`Template` is not a `str` and cannot be concatenated with strings; conversions / format specs are carried, not applied; processing libraries are still emerging"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.14, or a plain string is required and the consumer already escapes input"
+before-example = """
+query = f"SELECT * FROM users WHERE name = '{name.replace(\"'\", \"''\")}'"
+"""
+after-example = """
+query = t"SELECT * FROM users WHERE name = {name}"  # processed by a t-string SQL driver
+"""
+
+[[entry]]
+id = "compression-zstd"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `compression.zstd` (PEP 784) instead of the `zstandard` PyPI package for Zstandard compression"
+message = "`compression.zstd.compress` / `decompress` / `open` / `ZstdFile` (Python 3.14) cover the common Zstandard use cases; `tarfile` and `zipfile` gained zstd modes"
+requires = ["3.14::lib::compression_zstd"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "the module requires libzstd >= 1.5.1 at build time (`compression.zstd` may be unavailable on some builds); advanced `zstandard` APIs (dictionaries training, streaming estimators) are not covered"
+verified-by = "build"
+semver = "none"
+keep-when = "relying on `zstandard`-specific streaming / dictionary APIs, or supporting Python < 3.14"
+before-example = """
+import zstandard
+compressed = zstandard.ZstdCompressor().compress(payload)
+"""
+after-example = """
+from compression import zstd
+compressed = zstd.compress(payload)
+"""
+
+[[entry]]
+id = "concurrent-interpreters"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `concurrent.interpreters` (PEP 734) and `InterpreterPoolExecutor` for true parallelism without the GIL"
+message = "sub-interpreters (Python 3.14) run in isolated interpreters within one process and exchange data through `Queue`s, sidestepping the GIL without multiprocessing overhead"
+requires = ["3.14::lib::concurrent_interpreters"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "most objects are pickled between interpreters (only `memoryview` and queues are shared); many C extensions are not isolated yet"
+verified-by = "reading"
+semver = "none"
+keep-when = "dependencies use C extensions that are not isolation-safe, or supporting Python < 3.14"
+before-example = """
+from concurrent.futures import ProcessPoolExecutor
+with ProcessPoolExecutor() as pool:
+    results = list(pool.map(crunch, chunks))
+"""
+after-example = """
+from concurrent.futures import InterpreterPoolExecutor
+with InterpreterPoolExecutor() as pool:
+    results = list(pool.map(crunch, chunks))
+"""
+
+[[entry]]
+id = "uuid-v7"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `uuid.uuid7()` (RFC 9562, time-ordered) instead of `uuid.uuid4()` for database keys and index-friendly identifiers"
+message = "`uuid.uuid7()` / `uuid6()` / `uuid8()` (Python 3.14) replace the `uuid6` / `uuid-utils` PyPI packages; UUIDv7 sorts by creation time"
+requires = ["3.14::lib::uuid_v6_v7_v8"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "UUIDv7 exposes a millisecond timestamp; use `uuid4()` when identifiers must not leak creation time"
+verified-by = "reading"
+semver = "none"
+keep-when = "identifiers must be unpredictable, or supporting Python < 3.14"
+before-example = """
+import uuid6
+key = uuid6.uuid7()
+"""
+after-example = """
+import uuid
+key = uuid.uuid7()
+"""
+
+[[entry]]
+id = "pathlib-copy-move"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `Path.copy()` / `Path.copy_into()` / `Path.move()` / `Path.move_into()` instead of `shutil.copytree` / `shutil.move` on path objects"
+message = "`pathlib` gained recursive copy and move operations in Python 3.14, so path manipulation stays within `pathlib`"
+requires = ["3.14::lib::pathlib_copy_move_info"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.14, or `shutil` options (copy function, symlinks) are needed"
+before-example = """
+shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+"""
+after-example = """
+src_dir.copy_into(dst_dir, dirs_exist_ok=True)
+"""
+
+[[entry]]
+id = "map-strict"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.14"
+summary = "Pass `strict=True` to `map` when iterables must have equal lengths (like `zip(strict=True)` since 3.10)"
+message = "`map(f, a, b, strict=True)` (Python 3.14) raises `ValueError` instead of stopping at the shortest iterable"
+requires = ["3.14::lib::map_strict"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "truncation to the shortest iterable is intended, or supporting Python < 3.14"
+before-example = """
+totals = list(map(add, revenues, costs))
+"""
+after-example = """
+totals = list(map(add, revenues, costs, strict=True))
+"""
+
+[[entry]]
+id = "io-reader-writer"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `io.Reader` / `io.Writer` runtime-checkable protocols instead of `typing.IO` / `TextIO` / `BinaryIO` for file-like parameters"
+message = "`io.Reader` and `io.Writer` (Python 3.14) are structural protocols that cover more file-likes than the narrow `typing` aliases and support `isinstance` checks"
+requires = ["3.14::lib::io_reader_writer"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.14, or the parameter needs the full `TextIO` API (`.encoding`, `.name`)"
+before-example = """
+def dump(target: typing.TextIO) -> None: ...
+"""
+after-example = """
+import io
+def dump(target: io.Writer) -> None: ...
+"""
+
+[[entry]]
+id = "datetime-strptime"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `date.strptime(s, fmt)` / `time.strptime(s, fmt)` instead of parsing through `datetime.strptime(...).date()`"
+message = "`date.strptime` and `time.strptime` (Python 3.14) parse directly into the requested type"
+requires = ["3.14::lib::datetime_strptime_date_time"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.14"
+before-example = """
+day = datetime.strptime(text, "%Y-%m-%d").date()
+"""
+after-example = """
+from datetime import date
+day = date.strptime(text, "%Y-%m-%d")
+"""
+
+[[entry]]
+id = "functools-placeholder"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.14"
+summary = "Use `functools.Placeholder` to build partially applied `partial` objects whose arguments are filled in later"
+message = "`functools.Placeholder()` (Python 3.14) lets `functools.partial(f, Placeholder(), 1)` keep a hole for a positional argument"
+requires = ["3.14::lib::functools_placeholder"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.14"
+before-example = """
+def with_timeout(timeout, fn):
+    return partial(fn, timeout=timeout)
+"""
+after-example = """
+from functools import partial, Placeholder
+call = partial(fn, Placeholder(), timeout=5.0)
+"""
+
+[[entry]]
+id = "multiprocessing-forkserver"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.14"
+summary = "The default multiprocessing start method on Linux changed from `fork` to `forkserver`; request `get_context(\"fork\")` explicitly if fork semantics are required"
+message = "Python 3.14 defaults to `forkserver` (and `ProcessPoolExecutor` follows), so state inherited from the parent (globals, connections, threads) is no longer shared the way `fork` did"
+requires = ["3.14::note::multiprocessing_forkserver_default"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "`spawn` is used instead when no writable temp directory exists (3.14.9+); `fork` in a multi-threaded process warns since 3.12"
+verified-by = "build"
+semver = "none"
+keep-when = "code depends on `fork` copy-on-write sharing and is pinned to explicit `get_context(\"fork\")`"
+before-example = """
+pool = multiprocessing.Pool(4)  # fork on Linux before 3.14
+"""
+after-example = """
+ctx = multiprocessing.get_context("forkserver")
+pool = ctx.Pool(4)
+"""
+
+[[entry]]
+id = "lazy-imports"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.15"
+summary = "Use `lazy import x` / `lazy from x import y` (PEP 810) for heavy optional imports instead of function-local imports"
+message = "lazy imports (Python 3.15) bind a proxy at module import time and load the module on first attribute access, cutting startup time without scattering imports through functions"
+requires = ["3.15::lang::pep810_lazy_imports"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "module scope only (not inside functions / classes / `try`); errors surface at first use; `dir()` and `__dict__` do not resolve proxies; opt in per module with `__lazy_modules__` or `-X lazy_imports=all`"
+verified-by = "reading"
+semver = "none"
+keep-when = "the module must be available in `sys.modules` immediately (monkeypatching, plugin discovery), or supporting Python < 3.15"
+before-example = """
+def render(request):
+    import heavy_template_engine  # imported on every call path check
+    return heavy_template_engine.render(request)
+"""
+after-example = """
+lazy import heavy_template_engine
+def render(request):
+    return heavy_template_engine.render(request)
+"""
+
+[[entry]]
+id = "unpacking-in-comprehensions"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.15"
+summary = "Unpack inside comprehensions: `[*a for a in lists]`, `{**d for d in dicts}` instead of nested loops or `chain.from_iterable` (PEP 798)"
+message = "PEP 798 (Python 3.15) allows `*` / `**` unpacking in list, set, dict, and generator comprehensions"
+requires = ["3.15::lang::pep798_unpacking_in_comprehensions"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.15"
+before-example = """
+flat = [item for group in groups for item in group]
+"""
+after-example = """
+flat = [*group for group in groups]
+"""
+
+[[entry]]
+id = "frozendict"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.15"
+summary = "Use the `frozendict` builtin for immutable, hashable mappings instead of `types.MappingProxyType` or tuple-of-pairs (PEP 814)"
+message = "`frozendict` (Python 3.15) is a first-class immutable dict: hashable when its items are, order-insensitive equality, and accepted by `json`, `pickle`, `copy`, `type()`"
+requires = ["3.15::lang::pep814_frozendict"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "it is not a `dict` subclass (`isinstance(fd, dict)` is `False`); it registers as `collections.abc.Mapping`"
+verified-by = "reading"
+semver = "none"
+keep-when = "consumers require `isinstance(x, dict)`, or supporting Python < 3.15"
+before-example = """
+EMPTY = types.MappingProxyType({})
+"""
+after-example = """
+EMPTY = frozendict()
+"""
+
+[[entry]]
+id = "sentinel"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.15"
+summary = "Use `sentinel(\"MISSING\")` instead of `_MISSING = object()` for unique sentinels (PEP 661)"
+message = "the `sentinel` builtin (Python 3.15) gives named, repr-rich, picklable sentinels that compare with `is` and compose with `|` in annotations"
+requires = ["3.15::lang::pep661_sentinel"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "instances are not types: `isinstance(x, MISSING)` is a `TypeError`; pickling requires the sentinel to be importable by name"
+verified-by = "reading"
+semver = "none"
+keep-when = "supporting Python < 3.15, or code relies on `object()` identity semantics across re-imports"
+before-example = """
+MISSING = object()
+def get(key, default=MISSING): ...
+"""
+after-example = """
+MISSING = sentinel("MISSING")
+def get(key, default=MISSING): ...
+"""
+
+[[entry]]
+id = "profiling"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.15"
+summary = "Use `profiling.tracing` (cProfile relocated) and `profiling.sampling` instead of the deprecated `profile` module and ad-hoc timing (PEP 799)"
+message = "Python 3.15 adds the `profiling` package: `profiling.tracing` is `cProfile`, `profiling.sampling` is the new sampling profiler (`python -m profiling.sampling run`)"
+requires = ["3.15::lib::profiling"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.15"
+before-example = """
+import profile
+profile.run("work()")
+"""
+after-example = """
+from profiling import tracing
+tracing.run("work()")
+"""
+
+[[entry]]
+id = "math-integer"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.15"
+summary = "Import integer helpers from `math.integer` (`comb`, `factorial`, `gcd`, `isqrt`, `lcm`, `perm`) — the `math.*` aliases are soft-deprecated (PEP 791)"
+message = "`math.integer` (Python 3.15) groups the integer-only functions; `math.gcd` etc. remain as soft-deprecated aliases"
+requires = ["3.15::lib::math_integer"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.15"
+before-example = """
+import math
+ways = math.comb(n, k)
+"""
+after-example = """
+from math import integer
+ways = integer.comb(n, k)
+"""
+
+[[entry]]
+id = "typing-typeform"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.15"
+summary = "Use `typing.TypeForm` (PEP 747) for values that are *types themselves* (classes, generic aliases, unions) instead of `type` / `Type[X]`"
+message = "`TypeForm` (Python 3.15) annotates runtime type objects such as `list[int]` or `int | None` that `type[X]` cannot express"
+requires = ["3.15::lib::typing_typeform"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.15 without `typing_extensions.TypeForm`"
+before-example = """
+def schema_of(typ: type) -> dict: ...
+"""
+after-example = """
+from typing import TypeForm
+def schema_of(typ: TypeForm) -> dict: ...
+"""
+
+[[entry]]
+id = "typeddict-closed"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.15"
+summary = "Close `TypedDict`s against extra keys with `closed=True` / `extra_items=NoExtraItems` (PEP 728)"
+message = "PEP 728 (Python 3.15) lets a `TypedDict` declare whether keys outside the schema are allowed, enabling exact-shape validation in type checkers"
+requires = ["3.15::lib::typing_typeddict_closed"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "extra keys are expected (open records), or supporting Python < 3.15"
+before-example = """
+class Config(TypedDict):
+    debug: bool
+"""
+after-example = """
+from typing import TypedDict
+class Config(TypedDict, closed=True):
+    debug: bool
+"""
+
+[[entry]]
+id = "re-prefixmatch"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.15"
+summary = "Use `re.prefixmatch(pattern, s)` instead of `re.match` to make the anchored-at-start semantics explicit (soft-deprecated)"
+message = "`re.prefixmatch` (Python 3.15) is the explicit name for `re.match`'s prefix-anchored behaviour; `re.match` is soft-deprecated"
+requires = ["3.15::lib::re_prefixmatch"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.15"
+before-example = """
+m = re.match(r"v(\\d+)", tag)
+"""
+after-example = """
+m = re.prefixmatch(r"v(\\d+)", tag)
+"""
+
+[[entry]]
+id = "threading-iterators"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "3.15"
+summary = "Use `threading.serialize_iterator` / `synchronized_iterator` / `concurrent_tee` instead of hand-rolled lock-wrapped iterators"
+message = "Python 3.15 adds thread-safe iterator adapters to `threading`, replacing manual `Lock` + `next()` wrappers and `itertools.tee` across threads"
+requires = ["3.15::lib::threading_iterators"]
+confidence = "check"
+status = "stable"
+default = "on"
+semver = "none"
+keep-when = "supporting Python < 3.15"
+before-example = """
+def locked_iter(it):
+    lock = threading.Lock()
+    while True:
+        with lock:
+            yield next(it)
+"""
+after-example = """
+safe = threading.serialize_iterator(it)
+"""
+
+[[entry]]
+id = "utf8-mode"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "3.15"
+summary = "PEP 686: UTF-8 mode is the default in Python 3.15 — pass `encoding=` explicitly where locale encoding was relied upon, or use `encoding=\"locale\"`"
+message = "since Python 3.15 `open()` without `encoding=` uses UTF-8 regardless of the locale (`PYTHONUTF8=0` / `-X utf8=0` restore the old behaviour)"
+requires = ["3.15::note::utf8_mode_default"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "run with `-X warn_default_encoding` to find every `open()` without an explicit encoding"
+verified-by = "reading"
+semver = "none"
+keep-when = "the deployment already forces UTF-8, or all `open()` calls pass `encoding=`"
+before-example = """
+with open(path) as fh:  # locale encoding before 3.15
+    text = fh.read()
+"""
+after-example = """
+with open(path, encoding="utf-8") as fh:
+    text = fh.read()
+"""

@@ -1,0 +1,15 @@
+{
+  "name": "python-modernize",
+  "owner": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "description": "Version-accurate Python 3.8–3.15 modernization guidelines and diff verification skill powered by python-modernize.",
+  "plugins": [
+    {
+      "name": "python-modernize",
+      "source": "./",
+      "description": "Progressive-disclosure Python 3.8–3.15 modernization skill powered by python-modernize (48 rules + 76 C4 guidelines, floor/annotation/dependency-aware)."
+    }
+  ]
+}
