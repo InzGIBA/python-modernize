@@ -53,7 +53,8 @@ def test_check_exit_codes(project: Path) -> None:
 def test_version_gate_follows_project_floor(project: Path) -> None:
     # Python 3.9 floor: 3.10/3.11 rules are gated out (except in lazy annotation positions).
     (project / "pyproject.toml").write_text(
-        (project / "pyproject.toml").read_text().replace('">=3.11"', '">=3.9"')
+        (project / "pyproject.toml").read_text(encoding="utf-8").replace('">=3.11"', '">=3.9"'),
+        encoding="utf-8",
     )
     _, out = run(
         ["--rule", "functools-cache,datetime-utcnow,int-bit-count", "--format", "compact"],
@@ -95,7 +96,7 @@ def test_github_annotations(project: Path) -> None:
 
 def test_summary_table_and_collapse(project: Path) -> None:
     many = LEGACY_MAIN + "\n" + "\n".join(f"v{i} = {{**a, **b}}  # {i}" for i in range(60))
-    (project / "app" / "main.py").write_text(many)
+    (project / "app" / "main.py").write_text(many, encoding="utf-8")
     _, out = run([], cwd=project)
     assert "hint: >50 sites matched; narrow with" in out.text
     assert "dict-merge" in out.text and "fixable" in out.text
@@ -121,7 +122,8 @@ def test_inline_keep_requires_reason(project: Path) -> None:
         "# python-modernize: keep functools-cache\n"
         "@functools.lru_cache(maxsize=None)\n"
         "def bad(n):\n"
-        "    return n\n"
+        "    return n\n",
+        encoding="utf-8",
     )
     _, out = run(["--format", "compact"], cwd=project)
     assert "app/main.py:7:2: functools-cache" in out.text
@@ -131,10 +133,11 @@ def test_inline_keep_requires_reason(project: Path) -> None:
 
 def test_config_disable_enable_and_unknown_rule_warning(project: Path) -> None:
     (project / ".python-modernize.toml").write_text(
-        'disable = ["typing-optional", "not-a-rule"]\nexclude = ["app/skip.py"]\n'
+        'disable = ["typing-optional", "not-a-rule"]\nexclude = ["app/skip.py"]\n', encoding="utf-8"
     )
     (project / "app" / "skip.py").write_text(
-        "import functools\n\n\n@functools.lru_cache(maxsize=None)\ndef f(n):\n    return n\n"
+        "import functools\n\n\n@functools.lru_cache(maxsize=None)\ndef f(n):\n    return n\n",
+        encoding="utf-8",
     )
     _, out = run(["--format", "compact"], cwd=project)
     assert "typing-optional" not in out.text
@@ -145,7 +148,7 @@ def test_config_disable_enable_and_unknown_rule_warning(project: Path) -> None:
 
 
 def test_off_by_default_rules_are_probed_and_enableable(project: Path) -> None:
-    (project / "app" / "main.py").write_text('x = f"a={a!r}"\n')
+    (project / "app" / "main.py").write_text('x = f"a={a!r}"\n', encoding="utf-8")
     _, out = run(["--format", "compact"], cwd=project)
     assert (
         "1 rule off by default (1 site) [f-string-self-documenting: 1; pass --enable <id>]"
@@ -156,7 +159,7 @@ def test_off_by_default_rules_are_probed_and_enableable(project: Path) -> None:
 
 
 def test_required_version_mismatch_is_a_config_error(project: Path) -> None:
-    (project / ".python-modernize.toml").write_text('required-version = "9.9"\n')
+    (project / ".python-modernize.toml").write_text('required-version = "9.9"\n', encoding="utf-8")
     code, _out = run([], cwd=project)
     assert code == 2
 
@@ -164,14 +167,17 @@ def test_required_version_mismatch_is_a_config_error(project: Path) -> None:
 def test_write_keep_then_check_is_clean(project: Path) -> None:
     code, out = run(["--write-keep", "--reason", "initial adoption baseline"], cwd=project)
     assert code == 0 and "wrote 8 new keep entries" in out.text
-    config = (project / ".python-modernize.toml").read_text()
+    config = (project / ".python-modernize.toml").read_text(encoding="utf-8")
     assert "[[keep-entry]]" in config and 'reason = "initial adoption baseline"' in config
     assert run(["--check"], cwd=project)[0] == 0
     code, again = run(["--write-keep", "--reason", "initial adoption baseline"], cwd=project)
     assert "wrote 0 new keep entries" in again.text
     # Changing the idiom at a kept site changes its fingerprint -> stale-fingerprint warning + finding returns.
     main = project / "app" / "main.py"
-    main.write_text(main.read_text().replace("return {**a, **b}", "return {**a, **b, **c}"))
+    main.write_text(
+        main.read_text(encoding="utf-8").replace("return {**a, **b}", "return {**a, **b, **c}"),
+        encoding="utf-8",
+    )
     code, out = run(["--check", "--format", "compact"], cwd=project)
     assert code == 1
     assert "stale-fingerprint in .python-modernize.toml: `dict-merge` at app/main.py:16" in out.text
@@ -218,19 +224,23 @@ def test_diff_working_tree_and_revision(tmp_path: Path) -> None:
     git(project, "commit", "-qm", "init")
     main = project / "app" / "main.py"
     main.write_text(
-        main.read_text().replace(
+        main.read_text(encoding="utf-8").replace(
             "@functools.lru_cache(maxsize=None)", "@functools.lru_cache(maxsize=128)", 1
-        )
+        ),
+        encoding="utf-8",
     )
     git(project, "add", "-A")
     git(project, "commit", "-qm", "bounded cache")
     main.write_text(
-        main.read_text() + "\n\n@functools.lru_cache(maxsize=None)\ndef late(n):\n    return n\n"
+        main.read_text(encoding="utf-8")
+        + "\n\n@functools.lru_cache(maxsize=None)\ndef late(n):\n    return n\n",
+        encoding="utf-8",
     )
     git(project, "add", "-A")
     git(project, "commit", "-qm", "legacy helper")
     (project / "app" / "untracked.py").write_text(
-        "import functools\n\n\n@functools.lru_cache(maxsize=None)\ndef u(n):\n    return n\n"
+        "import functools\n\n\n@functools.lru_cache(maxsize=None)\ndef u(n):\n    return n\n",
+        encoding="utf-8",
     )
     index_before = (project / ".git" / "index").read_bytes()
     _, out = run(["--diff", "--format", "compact"], cwd=project)
@@ -266,7 +276,10 @@ def test_diff_disambiguates_a_path_argument(tmp_path: Path) -> None:
     git(project, "add", "-A")
     git(project, "commit", "-qm", "init")
     main = project / "app" / "main.py"
-    main.write_text(main.read_text().replace("protocol=4))", "protocol=4))  # touched"))
+    main.write_text(
+        main.read_text(encoding="utf-8").replace("protocol=4))", "protocol=4))  # touched"),
+        encoding="utf-8",
+    )
     _, out = run(["--diff", "app", "--format", "compact"], cwd=project)
     assert "app/main.py:24:36: pickle-protocol" in out.text and "error" not in out.stderr
     _, nested = run(
@@ -280,7 +293,7 @@ def test_fix_requires_clean_git_tree(tmp_path: Path) -> None:
     git(project, "init", "-q")
     git(project, "add", "-A")
     git(project, "commit", "-qm", "init")
-    (project / "app" / "main.py").write_text(LEGACY_MAIN + "\nDIRTY = 1\n")
+    (project / "app" / "main.py").write_text(LEGACY_MAIN + "\nDIRTY = 1\n", encoding="utf-8")
     code, out = run(["--fix"], cwd=project)
     assert code == 2 and "refusing to run `--fix` on a dirty Git working tree" in out.stderr
     assert run(["--fix", "--dry-run"], cwd=project)[0] == 0
@@ -302,7 +315,7 @@ def test_pyproject_rules(tmp_path: Path) -> None:
     ):
         assert rule in out.text, rule
     run(["--fix"], cwd=project)
-    text = (project / "pyproject.toml").read_text()
+    text = (project / "pyproject.toml").read_text(encoding="utf-8")
     assert (
         "wheel" not in text and "3.8" not in text and "classifiers" not in text
     )  # exact rules applied, empty key removed
@@ -316,10 +329,11 @@ def test_text_rules_scan_ci_and_scripts(tmp_path: Path) -> None:
     project = make_project(tmp_path / "sample")
     (project / ".github" / "workflows").mkdir(parents=True)
     (project / ".github" / "workflows" / "ci.yml").write_text(
-        'jobs:\n  build:\n    strategy:\n      matrix:\n        python-version: "3.8"\n'
+        'jobs:\n  build:\n    strategy:\n      matrix:\n        python-version: "3.8"\n',
+        encoding="utf-8",
     )
     (project / "scripts").mkdir(parents=True)
-    (project / "scripts" / "install.sh").write_text("python setup.py install\n")
+    (project / "scripts" / "install.sh").write_text("python setup.py install\n", encoding="utf-8")
     _, out = run(["--format", "compact"], cwd=project)
     assert ".github/workflows/ci.yml:5:9: ci-eol-python" in out.text
     assert "scripts/install.sh:1:1: pip-install-editable-flag" in out.text
@@ -371,7 +385,8 @@ def test_why_reports_gates(project: Path) -> None:
     _, gate = run(["why", "datetime-utc", "app/main.py:1"], cwd=project)
     assert "MATCHED" not in gate.text or "version gate" in gate.text
     (project / "pyproject.toml").write_text(
-        (project / "pyproject.toml").read_text().replace('">=3.11"', '">=3.9"')
+        (project / "pyproject.toml").read_text(encoding="utf-8").replace('">=3.11"', '">=3.9"'),
+        encoding="utf-8",
     )
     _, gated = run(["why", "datetime-utcnow", "app/main.py:1"], cwd=project)
     assert "rejected by version gate — rule `datetime-utcnow` requires Python 3.11" in gated.text

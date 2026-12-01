@@ -103,14 +103,15 @@ def make_project(
     main: str = LEGACY_MAIN,
 ) -> Path:
     (root / "app").mkdir(parents=True)
-    (root / "app" / "__init__.py").write_text("")
-    (root / "app" / "main.py").write_text(main)
+    (root / "app" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "app" / "main.py").write_text(main, encoding="utf-8")
     deps_text = "".join(f'    "{d}",\n' for d in deps)
     (root / "pyproject.toml").write_text(
         '[project]\nname = "sample"\nversion = "0.1.0"\n'
         f'requires-python = "{python}"\n'
         + ("dependencies = [\n" + deps_text + "]\n" if deps_text else "")
-        + extra_pyproject
+        + extra_pyproject,
+        encoding="utf-8",
     )
     return root
 
