@@ -92,7 +92,7 @@ def run_fix_mode(
         outcome.rules |= pass_outcome.rules
         outcome.skipped_maybe += pass_outcome.skipped_maybe
         outcome.skipped_diagnostic += pass_outcome.skipped_diagnostic
-        outcome.deferred_remaining += len(pass_deferred)
+        outcome.deferred_remaining = len(pass_deferred)  # what the *last* pass could not place
         for rel, count in pass_outcome.dry_run_lines.items():
             outcome.dry_run_lines[rel] = outcome.dry_run_lines.get(rel, 0) + count
         deferred_files |= pass_outcome.deferred_files

@@ -256,7 +256,7 @@ def _scan_parser(flavor: ToolFlavor) -> Parser:
     p.add_argument(
         "--verify-cmd",
         metavar="CMD",
-        help='Verification command for `--verify` (e.g. `"pytest -q"`), run from the project root',
+        help='Verification command for `--verify` (e.g. `"pytest -q"`), run from the project root; implies `--verify`',
     )
     for axis in flavor.axes:
         p.add_argument(
@@ -444,7 +444,8 @@ def _run(flavor: ToolFlavor, args, stdin, out) -> int:
         paths, _ = resolved_diff.build_scan_scope(resolved_paths)
         scope = ScanScope(set(args.package), paths, True)
     else:
-        scope = ScanScope(set(args.package), resolved_paths, bool(resolved_paths))
+        # Positional paths are roots (directories or files) to scan, not an exhaustive file list.
+        scope = ScanScope(set(args.package), resolved_paths, False)
 
     # ---- scan --------------------------------------------------------------------------
     report = scan_project(
@@ -495,7 +496,7 @@ def _run(flavor: ToolFlavor, args, stdin, out) -> int:
                 allow_maybe_incorrect=args.allow_maybe_incorrect,
                 dry_run=args.dry_run,
                 allow_dirty=args.allow_dirty,
-                verify=args.verify,
+                verify=args.verify or verify_cmd is not None,  # `--verify-cmd` implies `--verify`
                 verify_cmd=verify_cmd,
                 has_limit=args.limit is not None,
                 has_diff=resolved_diff is not None,

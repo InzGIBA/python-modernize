@@ -65,7 +65,8 @@ def check_catalog(
 
     # 2. requires resolve + since consistency
     inventory = catalog.inventory
-    floor = catalog.covers_for("python")[0]
+    primary_axis = flavor.primary_axis.name
+    floor = catalog.covers_for(primary_axis)[0]
     for meta in catalog.entries.values():
         py_sinces: list[Version] = []
         for req in meta.requires:
@@ -73,7 +74,7 @@ def check_catalog(
             if entry is None:
                 errors.append(f"rule `{meta.id}` requires unknown inventory key `{req}`")
                 continue
-            if entry.axis == "python":
+            if entry.axis == primary_axis:
                 py_sinces.append(entry.since)
         for req in meta.see_also:
             if req not in inventory.by_id:
@@ -229,6 +230,10 @@ def _check_fixture(flavor, catalog, rule, fixtures_dir: Path, *, no_compile: boo
             )
         has_fix = any(f.edits for f in result.findings)
         fixed_path = fixtures_dir / f"{rid}.fixed.py"
+        if fixed_path.is_file() and not has_fix:
+            raise CheckError(
+                f"rule `{rid}` has `{rid}.fixed.py` but emitted no replacements (dropped by validation?)"
+            )
         if has_fix:
             if not fixed_path.is_file():
                 raise CheckError(f"rule `{rid}` emits replacements but `{rid}.fixed.py` is missing")

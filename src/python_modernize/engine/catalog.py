@@ -424,6 +424,11 @@ def load_catalog(flavor: ToolFlavor) -> CatalogBundle:
     text_rules = _parse_text_rules(root / "text-rules.toml")
     _check_id_uniqueness(entries, pyproject_rules, text_rules)
     covers = _parse_covers(root / "inventory")
+    for axis in flavor.axes:
+        # A framework flavor's inventory only records its own axis; secondary axes (Python)
+        # take the coverage declared on the axis itself so floor warnings stay accurate.
+        if axis.covers is not None and axis.name not in covers:
+            covers[axis.name] = axis.covers
     bundle = CatalogBundle(
         flavor=flavor,
         entries=entries,

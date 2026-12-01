@@ -25,7 +25,7 @@ import os
 import tokenize
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from python_modernize.engine import sugg
 from python_modernize.engine.astutil import SourceMap
@@ -580,7 +580,7 @@ def _evaluate(
         # Skeleton flags: comments inside the replaced text (outside preserved holes).
         skeleton_clean = True
         if suggestion is not None:
-            if not _validate_suggestion(suggestion):
+            if not _validate_suggestion(suggestion, ctx.source):
                 ctx.reject(builder.node, "replacement failed syntax validation")
                 suggestion = None
                 notes.append("replacement could not be validated")
@@ -699,29 +699,43 @@ def _position(smap: SourceMap, start: int, end: int) -> tuple[int, int, int, int
     return (s.line, s.col, e.line, e.col)
 
 
-def _validate_suggestion(suggestion: Suggestion) -> bool:
+def _validate_suggestion(suggestion: Suggestion, source: str = "") -> bool:
+    """Reject replacements that cannot compile.
+
+    Every edit must parse on its own as a compilation unit of the declared kind (``expr``
+    first, then ``stmts`` / ``module``).  Edits that only make sense in context (``", X"``
+    import maintenance, an argument-list fragment) fall back to parsing the whole file with
+    every edit applied.
+    """
     for edit in suggestion.edits:
         if edit.start > edit.end:
             return False
     if suggestion.kind == "raw":
         return True
-    primary = _primary_edit(suggestion)
-    if primary is None:
-        return True
-    text = primary.content
-    if not text:
-        return True  # pure deletion: validity is guaranteed by removing a syntactic unit
-    if primary.end - primary.start == 0 and not text.strip():
-        return True
-    return sugg.parses_as(
-        text, suggestion.kind if suggestion.kind in ("expr", "stmts", "module") else "expr"
-    )
+    for edit in suggestion.edits:
+        text = edit.content
+        if not text:
+            continue  # pure deletion: validity is guaranteed by removing a syntactic unit
+        if edit.end == edit.start and not text.strip():
+            continue
+        if _parses_as_unit(text, suggestion.kind):
+            continue
+        return bool(source) and sugg.parses_as(_apply_edits(source, suggestion.edits), "module")
+    return True
 
 
-def _primary_edit(suggestion: Suggestion) -> sugg.Edit | None:
-    if not suggestion.edits:
-        return None
-    return min(suggestion.edits, key=lambda e: (e.start, e.end))
+def _parses_as_unit(text: str, kind: str) -> bool:
+    kinds: tuple[Literal["expr", "stmts", "module"], ...] = ("expr", "stmts", "module")
+    if kind in kinds:
+        kinds = (kind, *(k for k in kinds if k != kind))  # type: ignore[assignment]
+    return any(sugg.parses_as(text, k) for k in kinds)
+
+
+def _apply_edits(source: str, edits: Iterable[sugg.Edit]) -> str:
+    text = source
+    for edit in sorted(edits, key=lambda e: (e.start, e.end), reverse=True):
+        text = text[: edit.start] + edit.content + text[edit.end :]
+    return text
 
 
 def _primary_replacement(
