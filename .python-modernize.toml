@@ -1,2 +1,9 @@
-# Exclude intentional legacy fixtures used by the rule fixtures and the benchmark suite.
-exclude = ["src/python_modernize/catalog/fixtures/**", "benchmarks/**"]
+# Exclude intentional legacy fixtures used by the rule fixtures / the benchmark suite, and the
+# documentation that quotes the legacy idioms it describes.
+exclude = [
+    "src/python_modernize/catalog/fixtures/**",
+    "benchmarks/**",
+    "README.md",
+    "CHANGELOG.md",
+    "skills/**",
+]

@@ -36,6 +36,10 @@ def main(argv: list[str]) -> int:
     st.add_argument(
         "--no-stdlib", action="store_true", help="Skip the running interpreter's stdlib corpus"
     )
+    bn = sub.add_parser("bench", help="Scanner throughput and context-efficiency measurements")
+    bn.add_argument("--repeat", type=int, default=1, help="Average the scanner run over N passes")
+    bn.add_argument("--limit", type=int, help="Scan only the first N stdlib files")
+    bn.add_argument("--json", action="store_true", help="Machine-readable output")
     args = parser.parse_args(argv)
 
     flavor = _flavor(args.flavor)
@@ -73,6 +77,10 @@ def main(argv: list[str]) -> int:
         from xtask import stress
 
         return stress.stress_ui(flavor, max_ms=args.max_ms, python_stdlib=not args.no_stdlib)
+    if args.command == "bench":
+        from xtask import bench
+
+        return bench.bench(flavor, repeat=args.repeat, limit=args.limit, as_json=args.json)
     return 2
 
 
