@@ -42,7 +42,9 @@ jobs:
   cross-os:
     strategy:
       matrix:
-        os: [macos-latest, windows-latest]
+        # macOS hosted runners are not available on this account (jobs queue until GitHub
+        # cancels them); add `macos-latest` back when a runner is.
+        os: [windows-latest]
       fail-fast: false
     runs-on: ${{ matrix.os }}
     steps:
