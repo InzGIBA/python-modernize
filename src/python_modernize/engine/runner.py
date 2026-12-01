@@ -166,7 +166,7 @@ def plan_rules(
     metas: dict[str, RuleMeta] = {}
     probes: dict[str, Rule] = {}
     probe_metas: dict[str, RuleMeta] = {}
-    for rule in registered_rules():
+    for rule in registered_rules(flavor.package):
         meta = catalog.entries.get(rule.id)
         if meta is None or meta.track is not Track.AST:
             continue

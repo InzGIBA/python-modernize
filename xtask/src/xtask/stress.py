@@ -45,7 +45,7 @@ def stress_ui(
     flavor, *, max_ms: float = 200.0, python_stdlib: bool = True, report: bool = True
 ) -> int:
     catalog = load_catalog(flavor)
-    rules = registered_rules()
+    rules = registered_rules(flavor.package)
     metas = {m.id: m for m in catalog.entries.values() if m.track.value == "ast"}
     root = (
         Path(sys.base_prefix) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}"

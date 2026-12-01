@@ -50,7 +50,7 @@ def check_catalog(
     errors: list[str] = []
     catalog = load_catalog(flavor)
     importlib.import_module(flavor.rules_path)
-    rules = {r.id: r for r in registered_rules()}
+    rules = {r.id: r for r in registered_rules(flavor.package)}
 
     # 1. passports <-> detectors
     ast_ids = {m.id for m in catalog.entries.values() if m.track is Track.AST}

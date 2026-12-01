@@ -11,12 +11,11 @@ touch reports or files.
 from __future__ import annotations
 
 import ast
-import itertools
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import ClassVar, Literal
 
-from python_modernize.engine.astutil import Span, has_position
+from python_modernize.engine.astutil import Span
 from python_modernize.engine.catalog import VerifiedBy
 from python_modernize.engine.context import FileContext
 from python_modernize.engine.scopes import Binding
@@ -148,13 +147,21 @@ def rule(cls: type[Rule]) -> type[Rule]:
     """Class decorator registering a :class:`Rule` subclass in import order."""
     if not getattr(cls, "id", None):
         raise TypeError(f"{cls.__name__} must define a class attribute `id`")
+    if any(existing.id == cls.id for existing in _REGISTRY):
+        raise TypeError(f"duplicate rule id `{cls.id}` registered by {cls.__module__}")
     _REGISTRY.append(cls)
     return cls
 
 
-def registered_rules() -> list[Rule]:
-    """Fresh instances of every registered rule (deterministic import order)."""
-    return [cls() for cls in _REGISTRY]
+def registered_rules(package: str | None = None) -> list[Rule]:
+    """Fresh instances of every registered rule (deterministic import order).
+
+    ``package`` restricts the registry to detectors defined inside one flavor package
+    (``python_modernize``, ``fastapi_modernize``, ...), so the shared engine never mixes
+    catalogs when several flavors are installed in one process.
+    """
+    prefix = f"{package}." if package else None
+    return [cls() for cls in _REGISTRY if prefix is None or cls.__module__.startswith(prefix)]
 
 
 def make_suggestion(
@@ -166,13 +173,7 @@ def make_suggestion(
     import_fixes: Sequence[ImportFix] = (),
 ) -> Suggestion:
     ordered = tuple(sorted(edits, key=lambda e: (e.start, e.end)))
-    for a, b in itertools.pairwise(ordered):
+    for a, b in zip(ordered, ordered[1:], strict=False):
         if a.end > b.start:
             raise ValueError(f"overlapping edits in suggestion: {a} / {b}")
     return Suggestion(message, ordered, kind, tuple(preserved_holes), tuple(import_fixes))
-
-
-def node_span(ctx: FileContext, node: ast.AST) -> Span:
-    if has_position(node):
-        return ctx.smap.span(node)
-    return Span(ctx.smap.pos(1, 0), ctx.smap.pos(1, 0))

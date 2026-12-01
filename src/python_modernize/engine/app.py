@@ -348,7 +348,7 @@ def _run(flavor: ToolFlavor, args, stdin, out) -> int:
         )
         project = ProjectModel.discover(flavor, disc)
         config = _config(flavor, project, args)
-        rules = {r.id: r for r in registered_rules()}
+        rules = {r.id: r for r in registered_rules(flavor.package)}
         out.write(
             explain_why(catalog, config, project, args.id, args.location, cwd, rules.get, out.write)
         )
