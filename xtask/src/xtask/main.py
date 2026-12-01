@@ -41,13 +41,16 @@ def main(argv: list[str]) -> int:
     flavor = _flavor(args.flavor)
     if args.command == "inventory":
         from xtask import inventory as inv_mod
-        from xtask import triage_data
+        from xtask import triage_data as py_triage
 
         catalog_dir = Path(args.catalog) if args.catalog else _catalog_dir(flavor)
-        written = inv_mod.write_inventories(catalog_dir)
+        data = inv_mod.data_module(flavor)
+        written = inv_mod.write_inventories(catalog_dir, data)
         triage_path = catalog_dir / "triage.toml"
+        classify = getattr(data, "classify", py_triage.classify)
+        title = getattr(data, "TRIAGE_TITLE", "Python 3.8..=3.15")
         triage_path.write_text(
-            inv_mod.render_triage(catalog_dir, triage_data.classify), encoding="utf-8"
+            inv_mod.render_triage(catalog_dir, classify, title), encoding="utf-8"
         )
         for path in written:
             print(f"wrote {path}")

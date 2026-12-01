@@ -463,7 +463,7 @@ def _axes_satisfied(meta: RuleMeta, ctx: FileContext) -> tuple[bool, str | None]
     version = ctx.version(primary)
     if version is not None and version < meta.since:
         return False, primary
-    py_since = getattr(meta, "py_since", None)
+    py_since = meta.py_since
     if py_since is not None:
         py = ctx.version("python")
         if py is not None and py < py_since:

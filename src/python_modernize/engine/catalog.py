@@ -117,6 +117,7 @@ _ENTRY_KEYS = frozenset(
         "impact",
         "track",
         "since",
+        "py-since",
         "summary",
         "message",
         "requires",
@@ -193,6 +194,7 @@ class RuleMeta:
     summary: str
     message: str
     requires: tuple[str, ...]
+    py_since: Version | None = None  # framework flavors: minimum Python this rule's fix needs
     aliases: tuple[str, ...] = ()
     see_also: tuple[str, ...] = ()
     requires_dependency: str | None = None
@@ -563,6 +565,9 @@ def _parse_entries(
             summary=summary.strip(),
             message=message.strip(),
             requires=requires,
+            py_since=_version(where_id, "py-since", raw["py-since"])
+            if raw.get("py-since") is not None
+            else None,
             see_also=see_also,
             requires_dependency=(raw.get("requires-dependency") or None),
             supersedes=_str_list(where_id, "supersedes", raw.get("supersedes")),
