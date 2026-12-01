@@ -4,7 +4,7 @@
 
 `python-modernize` knows — release by release — what CPython added, deprecated, and removed, and tells you **only** what applies to *your* project: every rule is gated on the Python floor the project actually declares (`requires-python`, `python_requires`, Poetry, Pipfile, classifiers, tooling targets), so a project on `requires-python = ">=3.9"` is never told to use `asyncio.TaskGroup`, while a project on `>=3.12` sees everything up to PEP 695 and the `distutils` removal.
 
-It is the Python-flavored reimplementation of the [`cargo-modernize`](https://github.com/inzgiba/cargo-modernize) architecture — a curated **Open Knowledge Catalog**, a **progressive-disclosure agent skill**, and a **fast, read-only scanner** that never touches your working tree unless you opt into `--fix` — and the **engine** reused by [`fastapi-modernize`](https://github.com/inzgiba/fastapi-modernize) and [`django-modernize`](https://github.com/inzgiba/django-modernize).
+It is the Python-flavored reimplementation of the [`cargo-modernize`](https://github.com/Dankosik/cargo-modernize) architecture — a curated **Open Knowledge Catalog**, a **progressive-disclosure agent skill**, and a **fast, read-only scanner** that never touches your working tree unless you opt into `--fix` — and the **engine** reused by [`fastapi-modernize`](https://github.com/inzgiba/fastapi-modernize) and [`django-modernize`](https://github.com/inzgiba/django-modernize).
 
 ```
 format 1
