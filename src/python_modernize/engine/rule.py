@@ -11,6 +11,7 @@ touch reports or files.
 from __future__ import annotations
 
 import ast
+import itertools
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import ClassVar, Literal
@@ -173,7 +174,7 @@ def make_suggestion(
     import_fixes: Sequence[ImportFix] = (),
 ) -> Suggestion:
     ordered = tuple(sorted(edits, key=lambda e: (e.start, e.end)))
-    for a, b in zip(ordered, ordered[1:], strict=False):
+    for a, b in itertools.pairwise(ordered):
         if a.end > b.start:
             raise ValueError(f"overlapping edits in suggestion: {a} / {b}")
     return Suggestion(message, ordered, kind, tuple(preserved_holes), tuple(import_fixes))
