@@ -621,6 +621,7 @@ def summary_json(report: ScanReport, opts: ReportRenderOptions) -> dict[str, Any
         "linter_messages_supplied": opts.linter_messages_supplied,
         "stats": {
             "py_files_scanned": stats.py_files_scanned,
+            "template_files_scanned": stats.template_files_scanned,
             "pyproject_files_scanned": stats.pyproject_files_scanned,
             "text_files_scanned": stats.text_files_scanned,
             "skipped_generated_files": stats.skipped_generated_files,

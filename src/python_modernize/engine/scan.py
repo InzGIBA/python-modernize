@@ -138,6 +138,7 @@ class Finding:
 @dataclass(slots=True)
 class ScanStats:
     py_files_scanned: int = 0
+    template_files_scanned: int = 0
     pyproject_files_scanned: int = 0
     text_files_scanned: int = 0
     skipped_generated_files: int = 0
@@ -160,6 +161,7 @@ class ScanStats:
 
     def merge(self, other: ScanStats) -> None:
         self.py_files_scanned += other.py_files_scanned
+        self.template_files_scanned += other.template_files_scanned
         self.pyproject_files_scanned += other.pyproject_files_scanned
         self.text_files_scanned += other.text_files_scanned
         self.skipped_generated_files += other.skipped_generated_files

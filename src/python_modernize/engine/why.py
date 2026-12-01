@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from python_modernize.engine.catalog import Track
 from python_modernize.engine.errors import UsageError
 from python_modernize.engine.scan import (
     MAX_FILE_BYTES,
@@ -25,7 +26,7 @@ from python_modernize.engine.scan import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from python_modernize.engine.catalog import CatalogBundle
+    from python_modernize.engine.catalog import CatalogBundle, RuleMeta
     from python_modernize.engine.config import EffectiveConfig
     from python_modernize.engine.discovery import ProjectModel
     from python_modernize.engine.rule import Rule
@@ -67,6 +68,8 @@ def explain_why(
         alias_note = f"note: `{rule_id}` is an alias for `{meta.id}`\n"
     if meta.is_guideline:
         return f"{alias_note}Result: `{meta.id}` is a guideline-only (`C4`) knowledge rule (requires type information / static analysis; no AST scanner detector runs for it). Run `{catalog.flavor.name} explain {meta.id}`.\n"
+    if meta.track is Track.TEMPLATE:
+        return _why_template(catalog, config, project, meta, path_raw, line, cwd)
     path = _resolve_path(path_raw, cwd, project.root)
     if line is None:
         raise UsageError(f"`why` requires a line number: `{path_raw}:<line>`")
@@ -271,6 +274,92 @@ def explain_why(
                 f"Result: rejected by AST root-kind gate — line {line} contains no node of kind [{roots}]."
             )
     return "\n".join([*header, *results]) + "\n"
+
+
+def _why_template(catalog, config, project, meta: RuleMeta, path_raw, line, cwd) -> str:
+    """Trace a ``track = "template"`` rule over one template file."""
+    from python_modernize.engine.scan import _axes_satisfied
+    from python_modernize.engine.template import (
+        TemplateContext,
+        TemplateScanTask,
+        lex_template,
+        registered_template_rules,
+        scan_template_file,
+    )
+
+    path = _resolve_path(path_raw, cwd, project.root)
+    if line is None:
+        raise UsageError(f"`why` requires a line number: `{path_raw}:<line>`")
+    try:
+        source = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise UsageError(f"failed to read `{path}`: {exc}") from exc
+    pkg = project.package_for(path)
+    rel = _rel(path, project.root)
+    rules = [r for r in registered_template_rules(project.flavor.package) if r.id == meta.id]
+    header = [
+        f"Tracing rule `{meta.id}` at {path_raw}:{line}",
+        f"  line {line}: {(source.split(chr(10))[line - 1] if line <= len(source.split(chr(10))) else '').strip()}",
+        f"context: file = `{rel}`, "
+        + ", ".join(
+            f"{project.flavor.display(a, v)}" if v is not None else f"{a} = unknown"
+            for a, v in pkg.axis_versions.items()
+        )
+        + ", template",
+    ]
+    if not rules:
+        return (
+            "\n".join(header)
+            + f"\nResult: rule `{meta.id}` has no template detector in this build.\n"
+        )
+    enabled, _only_off = config.is_rule_enabled(
+        meta.id,
+        aliases=meta.aliases,
+        status=meta.status.value,
+        default=meta.default.value,
+        pkg_dir=pkg.pkg_dir,
+    )
+    if not enabled:
+        return (
+            "\n".join(header)
+            + f"\nResult: rejected by config gate — rule `{meta.id}` is disabled (`.{project.flavor.name}.toml` / `--disable`).\n"
+        )
+    ctx = TemplateContext(
+        path=path, rel_path=rel, package=pkg, flavor=project.flavor, source=source
+    )
+    ok, failing = _axes_satisfied(meta, ctx)
+    results: list[str] = []
+    if not ok:
+        results.append(
+            f"Result: rejected by version gate — rule `{meta.id}` requires {project.flavor.display(failing or 'python', meta.since if failing == project.flavor.primary_axis.name else meta.py_since)}"
+        )
+    tokens, _filters = lex_template(source)
+    on_line = [t for t in tokens if ctx.line_of(t) == line]
+    described = (
+        ", ".join((f"`{t.raw}`" if t.kind == "tag" else f"`variable {t.raw}`") for t in on_line[:6])
+        or "no template tags or variables"
+    )
+    task = TemplateScanTask(
+        path=path,
+        rel_path=rel,
+        package=pkg,
+        flavor=project.flavor,
+        rules=rules,
+        metas={meta.id: meta},
+        supersedes={},
+    )
+    hits = [f for f in scan_template_file(task).findings if f.start_line <= line <= f.end_line]
+    if hits:
+        for f in hits:
+            replacement = f" -> `{f.suggested_replacement}`" if f.suggested_replacement else ""
+            results.append(
+                f"Result: rule `{meta.id}` MATCHED on line {f.start_line}:{f.start_col} [{f.applicability or 'DiagnosticOnly'}]{replacement}"
+            )
+    else:
+        results.append(
+            f"Result: rejected by rule `{meta.id}` — line {line} has {described} but the idiom shape does not match."
+        )
+    return "\n".join(header + results) + "\n"
 
 
 def _why_non_ast(catalog, config, project, rule_id, path_raw, line, cwd) -> str:

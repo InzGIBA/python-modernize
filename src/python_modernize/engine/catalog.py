@@ -74,6 +74,7 @@ class SemverImpact(StrEnum):
 
 class Track(StrEnum):
     AST = "ast"
+    TEMPLATE = "template"
     PYPROJECT = "pyproject"
     TEXT = "text"
     GUIDELINE = "guideline-only"

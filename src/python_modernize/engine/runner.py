@@ -38,11 +38,17 @@ from python_modernize.engine.scan import (
     scan_python_file,
 )
 from python_modernize.engine.suppress import FileSuppressions
+from python_modernize.engine.template import (
+    TemplateScanTask,
+    registered_template_rules,
+    scan_template_file,
+)
 from python_modernize.engine.text_rules import CompiledTextRule, compile_text_rules, scan_text_file
 from python_modernize.engine.version import Version
 
 MAX_TEXT_FILE_BYTES = 2 * 1024 * 1024
 POOL_THRESHOLD = 48
+TEMPLATE_SUFFIXES = (".html", ".htm")
 HIDDEN_DIRS_WITH_TEXT = {".github", ".gitlab", ".circleci", ".buildkite", ".woodpecker"}
 
 
@@ -157,6 +163,51 @@ class _RulePlan:
     only_off: dict[str, int]  # rule id -> placeholder (populated by the scan when sites are probed)
 
 
+def _plan(
+    rules: list,
+    catalog: CatalogBundle,
+    config: EffectiveConfig,
+    pkg: PackageModel,
+    rule_only: set[str],
+    track: Track,
+) -> tuple[list, dict[str, RuleMeta]]:
+    """Enabled rules of one track for one package (filtered by config, CLI flags, and ``--rule``)."""
+    enabled: list = []
+    metas: dict[str, RuleMeta] = {}
+    for rule in rules:
+        meta = catalog.entries.get(rule.id)
+        if meta is None or meta.track is not track:
+            continue
+        on, _only_off = config.is_rule_enabled(
+            rule.id,
+            aliases=meta.aliases,
+            status=meta.status.value,
+            default=meta.default.value,
+            pkg_dir=pkg.pkg_dir,
+        )
+        if on:
+            enabled.append(rule)
+            metas[rule.id] = meta
+    if rule_only:
+        enabled = [
+            r
+            for r in enabled
+            if r.id in rule_only or any(a in rule_only for a in metas[r.id].aliases)
+        ]
+        metas = {r.id: metas[r.id] for r in enabled}
+    return enabled, metas
+
+
+def plan_template_rules(
+    flavor, catalog: CatalogBundle, config: EffectiveConfig, pkg: PackageModel, rule_only: set[str]
+) -> tuple[list, dict[str, RuleMeta]]:
+    """Enabled ``track = "template"`` rules for one package."""
+    importlib.import_module(flavor.rules_path)  # registers the flavor's detectors
+    return _plan(
+        registered_template_rules(flavor.package), catalog, config, pkg, rule_only, Track.TEMPLATE
+    )
+
+
 def plan_rules(
     flavor, catalog: CatalogBundle, config: EffectiveConfig, pkg: PackageModel, rule_only: set[str]
 ) -> tuple[list[Rule], dict[str, RuleMeta], dict[str, Rule], dict[str, RuleMeta]]:
@@ -235,8 +286,10 @@ def scan_project(
     files = list_project_files(project.root, project.vcs_root)
     linter = load_ruff_ignores(project.root, [p.pkg_dir for p in project.packages])
     py_files: list[tuple[Path, str, PackageModel]] = []
+    template_files: list[tuple[Path, str, PackageModel]] = []
     pyproject_files: list[tuple[Path, str, PackageModel]] = []
     text_rules = compile_text_rules(catalog, config, project)
+    template_rules_wanted = any(m.track is Track.TEMPLATE for m in catalog.entries.values())
     text_files: list[tuple[Path, str, PackageModel, list[CompiledTextRule]]] = []
     exhaustive = {p.resolve() for p in scope.paths}
     for path in files:
@@ -265,6 +318,9 @@ def scan_project(
             continue
         if _is_python(path):
             py_files.append((path, rel, pkg))
+            continue
+        if path.suffix in TEMPLATE_SUFFIXES and template_rules_wanted:
+            template_files.append((path, rel, pkg))
             continue
         if path.name == "pyproject.toml":
             pyproject_files.append((path, rel, pkg))
@@ -303,6 +359,28 @@ def scan_project(
                 ignored_lint_codes=codes,
             )
             tasks.append(task)
+
+    # Template tasks share the pool with Python tasks (one result per task, same ordering).
+    for pkg in active_packages:
+        pkg_templates = [(p, rel) for p, rel, owner in template_files if owner is pkg]
+        if not pkg_templates:
+            continue
+        enabled, metas = plan_template_rules(flavor, catalog, config, pkg, rule_only)
+        if not enabled:
+            continue
+        scanned_rule_ids.update(metas.keys())
+        for path, rel in pkg_templates:
+            tasks.append(
+                TemplateScanTask(
+                    path=path,
+                    rel_path=rel,
+                    package=pkg,
+                    flavor=flavor,
+                    rules=enabled,
+                    metas=metas,
+                    supersedes=catalog.supersedes_closure,
+                )
+            )
 
     results = _run_tasks(tasks, jobs)
     for task, result in zip(tasks, results, strict=False):
@@ -459,7 +537,11 @@ def _run_tasks(tasks: list[ScanTask], jobs: int | None) -> list:
 def _guarded_scan(task: ScanTask):
     """Engine-level isolation: an unexpected crash on one file becomes a summary entry, never an aborted run."""
     try:
-        return scan_python_file(task)
+        return (
+            scan_template_file(task)
+            if isinstance(task, TemplateScanTask)
+            else scan_python_file(task)
+        )
     except Exception as exc:
         result = FileScanResult()
         result.stats.panicked_locations.append(
